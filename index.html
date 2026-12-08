@@ -3,13 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>КадрПоиск (FrameFinder) — Поиск аниме, фильмов и мультфильмов по кадру</title>
-    <!-- Подключение Tailwind CSS -->
+    <title>КадрПоиск / FrameFinder — Точный поиск фильмов, сериалов и аниме по кадру</title>
+
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Шрифт Inter и JetBrains Mono для таймкодов -->
+
+    <!-- Шрифты Inter и JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <script>
         tailwind.config = {
@@ -22,25 +24,11 @@
                     },
                     colors: {
                         cinema: {
-                            950: '#07080f',
-                            900: '#0d0f1a',
-                            800: '#151829',
-                            700: '#1f243d',
-                        }
-                    },
-                    animation: {
-                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
-                        'scan': 'scanLine 2.2s ease-in-out infinite',
-                        'float': 'float 6s ease-in-out infinite',
-                    },
-                    keyframes: {
-                        scanLine: {
-                            '0%, 100%': { top: '0%', opacity: '0.2' },
-                            '50%': { top: '96%', opacity: '1' },
-                        },
-                        float: {
-                            '0%, 100%': { transform: 'translateY(0px)' },
-                            '50%': { transform: 'translateY(-6px)' },
+                            950: '#07080d',
+                            900: '#0d1018',
+                            850: '#131724',
+                            800: '#191f30',
+                            700: '#262f47',
                         }
                     }
                 }
@@ -49,1686 +37,1529 @@
     </script>
 
     <style>
-        /* Базовые стили и кастомные эффекты стекла */
         body {
-            background-color: #07080f;
+            background-color: #07080d;
             color: #f1f5f9;
             overflow-x: hidden;
         }
 
-        .glass-panel {
-            background: rgba(21, 24, 41, 0.65);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.6);
+        .bg-cinema-mesh {
+            background-image:
+                radial-gradient(circle at 12% 15%, rgba(124, 58, 237, 0.14) 0%, transparent 40%),
+                radial-gradient(circle at 88% 20%, rgba(14, 165, 233, 0.12) 0%, transparent 42%),
+                radial-gradient(circle at 50% 90%, rgba(16, 185, 129, 0.08) 0%, transparent 45%);
         }
 
         .glass-card {
-            background: rgba(31, 36, 61, 0.45);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.07);
-            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            background: rgba(19, 23, 36, 0.78);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
         }
 
-        .glass-card:hover {
-            border-color: rgba(168, 85, 247, 0.4);
-            background: rgba(31, 36, 61, 0.7);
-            transform: translateY(-2px);
-        }
-
-        .neon-gradient-text {
-            background: linear-gradient(135deg, #c084fc 0%, #38bdf8 50%, #2dd4bf 100%);
+        .neon-text {
+            background: linear-gradient(135deg, #a78bfa 0%, #38bdf8 55%, #34d399 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
 
-        .neon-btn {
-            background: linear-gradient(135deg, #9333ea 0%, #06b6d4 100%);
-            box-shadow: 0 0 25px rgba(147, 51, 234, 0.35), 0 0 15px rgba(6, 182, 212, 0.25);
-            transition: all 0.3s ease;
+        /* Лазер сканирования */
+        @keyframes scanLaser {
+            0% { top: 0%; opacity: 0; }
+            15% { opacity: 1; }
+            85% { opacity: 1; }
+            100% { top: 100%; opacity: 0; }
         }
 
-        .neon-btn:hover:not(:disabled) {
-            box-shadow: 0 0 35px rgba(147, 51, 234, 0.55), 0 0 25px rgba(6, 182, 212, 0.45);
-            transform: translateY(-1px) scale(1.01);
-        }
-
-        .neon-btn:active:not(:disabled) {
-            transform: translateY(1px) scale(0.99);
-        }
-
-        /* Лазерный луч при сканировании */
-        .scanner-beam {
+        .scan-beam {
             position: absolute;
             left: 0;
             right: 0;
             height: 3px;
-            background: linear-gradient(90deg, transparent, #a855f7, #22d3ee, #a855f7, transparent);
-            box-shadow: 0 0 18px 4px rgba(34, 211, 238, 0.75);
-            z-index: 20;
+            background: linear-gradient(90deg, transparent, #38bdf8, #a78bfa, #34d399, transparent);
+            box-shadow: 0 0 18px 3px rgba(56, 189, 248, 0.75);
+            animation: scanLaser 2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+            z-index: 25;
         }
 
-        /* Кастомный скроллбар */
-        ::-webkit-scrollbar {
-            width: 8px;
-            height: 8px;
+        /* Интерактивная рамка обрезки (Cropper) */
+        .crop-box {
+            position: absolute;
+            border: 2px solid #38bdf8;
+            box-shadow: 0 0 0 9999px rgba(7, 8, 13, 0.65);
+            cursor: move;
+            touch-action: none;
+            z-index: 15;
         }
-        ::-webkit-scrollbar-track {
-            background: #07080f;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #1f243d;
+
+        .crop-handle {
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            background: #38bdf8;
+            border: 2px solid #07080d;
             border-radius: 9999px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #374151;
+            z-index: 20;
+            touch-action: none;
         }
 
-        /* Класс для отзеркаливания превью */
-        .flipped-preview {
-            transform: scaleX(-1);
-        }
+        .crop-handle.nw { top: -8px; left: -8px; cursor: nwse-resize; }
+        .crop-handle.ne { top: -8px; right: -8px; cursor: nesw-resize; }
+        .crop-handle.sw { bottom: -8px; left: -8px; cursor: nesw-resize; }
+        .crop-handle.se { bottom: -8px; right: -8px; cursor: nwse-resize; }
+
+        ::-webkit-scrollbar { width: 7px; height: 7px; }
+        ::-webkit-scrollbar-track { background: #0d1018; }
+        ::-webkit-scrollbar-thumb { background: #262f47; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #3b486b; }
     </style>
 </head>
-<body class="min-h-screen flex flex-col justify-between selection:bg-purple-500/30 selection:text-cyan-200">
+<body class="min-h-screen bg-cinema-950 bg-cinema-mesh font-sans antialiased selection:bg-sky-500/30 selection:text-sky-200 flex flex-col">
 
-    <!-- Фоновые неоновые свечения -->
-    <div class="fixed inset-0 pointer-events-none overflow-hidden -z-10">
-        <div class="absolute -top-40 -left-40 w-96 h-96 bg-purple-600/20 rounded-full blur-[130px] animate-pulse-slow"></div>
-        <div class="absolute top-1/3 -right-40 w-[30rem] h-[30rem] bg-cyan-500/15 rounded-full blur-[140px] animate-pulse-slow"></div>
-        <div class="absolute -bottom-40 left-1/3 w-96 h-96 bg-indigo-600/20 rounded-full blur-[130px]"></div>
-    </div>
+    <!-- Всплывающее уведомление (Toast вместо alert) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none max-w-sm"></div>
 
-    <!-- Уведомление (Toast) вместо alert() -->
-    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
-
-    <!-- Шапка сайта -->
-    <header class="sticky top-0 z-40 glass-panel border-b border-white/10">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-            <!-- Логотип -->
-            <a href="#" onclick="resetApp(); return false;" class="flex items-center gap-3 group">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-600 to-cyan-500 p-[1px] shadow-lg shadow-purple-500/20 group-hover:shadow-cyan-500/30 transition-all">
-                    <div class="w-full h-full bg-cinema-950 rounded-[11px] flex items-center justify-center">
-                        <svg class="w-5 h-5 text-cyan-400 group-hover:scale-110 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z" />
+    <!-- Шапка -->
+    <header class="sticky top-0 z-40 border-b border-white/10 bg-cinema-950/85 backdrop-blur-xl">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-600 via-sky-500 to-emerald-500 p-[1.5px] shadow-lg shadow-sky-500/20">
+                    <div class="w-full h-full bg-cinema-950 rounded-[10px] flex items-center justify-center">
+                        <svg class="w-5 h-5 text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 8V6a2 2 0 012-2h2M21 8V6a2 2 0 00-2-2h-2M3 16v2a2 2 0 002 2h2M21 16v2a2 2 0 01-2 2h-2" />
+                            <circle cx="12" cy="12" r="3.5" />
                         </svg>
                     </div>
                 </div>
                 <div>
                     <div class="flex items-center gap-2">
-                        <span class="font-extrabold text-lg tracking-tight text-white">Кадр<span class="neon-gradient-text">Поиск</span></span>
-                        <span class="hidden sm:inline-block text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30">FrameFinder AI</span>
+                        <span class="font-extrabold text-lg tracking-tight text-white">Кадр<span class="neon-text">Поиск</span></span>
+                        <span class="hidden sm:inline-block text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Anti-Hallucination v2</span>
                     </div>
-                    <p class="text-[11px] text-slate-400 hidden sm:block">Узнай название по скриншоту за секунды</p>
+                    <p class="text-[11px] text-slate-400 hidden sm:block">Точное распознавание кадров без выдуманных ответов</p>
                 </div>
-            </a>
+            </div>
 
-            <!-- Навигация / Счетчик истории -->
-            <div class="flex items-center gap-3">
-                <button onclick="scrollToHistory()" class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs sm:text-sm font-medium text-slate-200 transition-colors">
-                    <svg class="w-4 h-4 text-purple-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
+            <div class="flex items-center gap-2 sm:gap-3">
+                <span class="hidden md:inline-flex items-center gap-1.5 text-xs text-slate-400 bg-white/5 px-3 py-1.5 rounded-lg border border-white/10">
+                    Вставка из буфера: <kbd class="font-mono text-slate-200 bg-white/10 px-1.5 py-0.5 rounded text-[11px]">Ctrl+V</kbd>
+                </span>
+                <button type="button" id="scroll-history-btn" class="px-3 py-2 rounded-xl text-xs font-medium bg-white/5 hover:bg-white/10 text-slate-200 border border-white/10 transition flex items-center gap-1.5">
                     <span>История</span>
-                    <span id="historyBadge" class="px-1.5 py-0.5 text-[11px] font-mono rounded-md bg-cyan-500/20 text-cyan-300">0</span>
+                    <span id="history-badge" class="px-1.5 py-0.5 text-[10px] font-mono rounded-full bg-sky-500/20 text-sky-300">0</span>
                 </button>
             </div>
         </div>
     </header>
 
     <!-- Основной контент -->
-    <main class="flex-grow max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-10">
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-8">
 
-        <!-- Заголовок Hero-блока -->
-        <section class="text-center space-y-4 max-w-3xl mx-auto">
-            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs text-cyan-300 font-medium">
-                <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
-                <span>Реальное распознавание кадров: Gemini Vision AI + trace.moe</span>
+        <!-- Заголовок и объяснение принципа работы -->
+        <section class="text-center max-w-3xl mx-auto space-y-3">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/10 border border-sky-500/25 text-sky-300 text-xs font-medium">
+                <span>🛡️ Честная верификация: если кадр неясный — система не угадывает наугад</span>
             </div>
-            <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight text-white">
-                Найти фильм, аниме или мультик <span class="neon-gradient-text">по одному кадру</span>
+            <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white leading-tight">
+                Узнайте фильм, сериал или аниме <span class="neon-text">по одному кадру</span>
             </h1>
-            <p class="text-sm sm:text-base text-slate-400 max-w-2xl mx-auto leading-relaxed">
-                Загрузите скриншот, перетащите картинку или просто нажмите <kbd class="px-2 py-0.5 text-xs font-mono bg-white/10 text-slate-200 rounded-md border border-white/15">Ctrl + V</kbd> — нейросеть проанализирует сцену, определит точное название, серию, таймкод и подтянет постер с описанием.
+            <p class="text-sm sm:text-base text-slate-400 leading-relaxed">
+                Загрузите скриншот из TikTok, Reels или YouTube. Выделите сам кадр без текста, а система проверит визуальные улики через ИИ и сверит результат с базами <span class="text-slate-200 font-medium">trace.moe</span>, <span class="text-slate-200 font-medium">AniList</span>, <span class="text-slate-200 font-medium">TVMaze</span> и <span class="text-slate-200 font-medium">iTunes</span>.
             </p>
         </section>
 
-        <!-- Главная рабочая панель: Загрузка + Настройки -->
-        <section class="glass-panel rounded-3xl p-5 sm:p-8 space-y-6 relative overflow-hidden">
+        <!-- Блок загрузки и настройки кадра -->
+        <section class="glass-card rounded-3xl p-5 sm:p-8 space-y-6">
 
-            <!-- Переключатель категорий -->
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-5">
-                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Где искать совпадения:</span>
-                <div id="categoryTabs" class="grid grid-cols-2 sm:flex gap-2 bg-cinema-950/70 p-1.5 rounded-2xl border border-white/10">
-                    <button type="button" data-category="all" class="cat-btn active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-gradient-to-r from-purple-600/80 to-cyan-600/80 text-white shadow-md">
-                        ✨ Всё подряд
+            <!-- Выбор типа контента -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">1. Что изображено на скриншоте?</span>
+                <div id="category-tabs" class="grid grid-cols-2 sm:flex gap-1.5 bg-cinema-950/80 p-1.5 rounded-2xl border border-white/10">
+                    <button type="button" data-cat="all" class="cat-tab active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-gradient-to-r from-violet-600 to-sky-600 text-white shadow transition">
+                        ✨ Автоопределение
                     </button>
-                    <button type="button" data-category="anime" class="cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-400 hover:text-white transition-all">
+                    <button type="button" data-cat="movie" class="cat-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-400 hover:text-white transition">
+                        🎬 Фильм / Сериал
+                    </button>
+                    <button type="button" data-cat="cartoon" class="cat-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-400 hover:text-white transition">
+                        🎨 Мультфильм
+                    </button>
+                    <button type="button" data-cat="anime" class="cat-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-400 hover:text-white transition">
                         ⛩️ Аниме
-                    </button>
-                    <button type="button" data-category="movie" class="cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-400 hover:text-white transition-all">
-                        🎬 Фильмы и сериалы
-                    </button>
-                    <button type="button" data-category="cartoon" class="cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-400 hover:text-white transition-all">
-                        🎨 Мультфильмы
                     </button>
                 </div>
             </div>
 
-            <!-- Зона Drag & Drop (скрывается при загрузке изображения) -->
-            <div id="dropZone" class="relative group cursor-pointer rounded-2xl border-2 border-dashed border-white/15 hover:border-cyan-400/60 bg-cinema-950/50 hover:bg-cinema-900/60 transition-all duration-300 p-8 sm:p-12 text-center">
-                <input type="file" id="fileInput" accept="image/*" class="hidden">
-
-                <div class="flex flex-col items-center justify-center space-y-4">
-                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-purple-500/20 to-cyan-500/20 border border-white/10 flex items-center justify-center group-hover:scale-110 transition-transform duration-300 animate-float">
-                        <svg class="w-8 h-8 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <!-- Зона Drag & Drop (показывается, пока изображение не выбрано) -->
+            <div id="dropzone" class="relative border-2 border-dashed border-slate-700 hover:border-sky-400/70 rounded-2xl p-8 sm:p-12 text-center cursor-pointer transition-all bg-cinema-900/50 hover:bg-cinema-900/90 group">
+                <input type="file" id="file-input" accept="image/*" class="hidden">
+                <div class="max-w-md mx-auto space-y-4">
+                    <div class="w-16 h-16 mx-auto rounded-2xl bg-sky-500/10 border border-sky-500/30 flex items-center justify-center group-hover:scale-105 transition-transform">
+                        <svg class="w-8 h-8 text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                         </svg>
                     </div>
-
-                    <div class="space-y-1.5">
-                        <p class="text-base sm:text-lg font-semibold text-white">
-                            Перетащите скриншот сюда или <span class="text-cyan-400 underline decoration-cyan-400/40 underline-offset-4">выберите файл</span>
-                        </p>
-                        <p class="text-xs sm:text-sm text-slate-400">
-                            Поддерживаются JPG, PNG, WEBP • Можно вставить из буфера через <span class="text-purple-300 font-mono">Ctrl+V</span> / <span class="text-purple-300 font-mono">Cmd+V</span>
-                        </p>
+                    <div>
+                        <p class="text-base sm:text-lg font-bold text-white">Перетащите скриншот сюда или выберите файл</p>
+                        <p class="text-xs sm:text-sm text-slate-400 mt-1">Также можно просто нажать <kbd class="font-mono bg-white/10 px-1.5 py-0.5 rounded text-slate-200">Ctrl + V</kbd> в любом месте страницы</p>
                     </div>
-
-                    <div class="pt-2">
-                        <button type="button" onclick="document.getElementById('fileInput').click(); event.stopPropagation();" class="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-sm font-medium text-white transition-all">
+                    <div class="pt-1">
+                        <span class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-sm transition shadow-lg shadow-sky-500/20">
                             Выбрать изображение с устройства
-                        </button>
+                        </span>
                     </div>
                 </div>
             </div>
 
-            <!-- Блок предпросмотра и инструментов подготовки (появляется после выбора фото) -->
-            <div id="previewSection" class="hidden space-y-6">
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-                    <!-- Окно предпросмотра кадра -->
-                    <div class="lg:col-span-7 relative rounded-2xl overflow-hidden bg-black border border-white/15 aspect-video flex items-center justify-center shadow-2xl">
-                        <!-- Лазер сканирования (активен во время поиска) -->
-                        <div id="scannerOverlay" class="hidden absolute inset-0 bg-purple-950/30 backdrop-blur-[2px] z-10 flex flex-col items-center justify-center p-4">
-                            <div class="scanner-beam animate-scan"></div>
-                            <div class="bg-cinema-950/90 border border-cyan-500/40 px-4 py-3 rounded-2xl text-center space-y-2 max-w-xs shadow-xl">
-                                <div class="flex items-center justify-center gap-2 text-cyan-400 text-xs font-mono uppercase tracking-wider">
-                                    <svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
-                                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
-                                    </svg>
-                                    <span id="scanPercent">15%</span>
-                                </div>
-                                <p id="scanStatusText" class="text-xs sm:text-sm font-medium text-white">Анализ композиции кадра...</p>
-                                <div class="w-full bg-white/10 h-1.5 rounded-full overflow-hidden">
-                                    <div id="scanProgressBar" class="h-full bg-gradient-to-r from-purple-500 to-cyan-400 transition-all duration-300" style="width: 15%"></div>
-                                </div>
+            <!-- Редактор и предпросмотр загруженного кадра (появляется после загрузки) -->
+            <div id="editor-panel" class="hidden space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">2. Подготовка кадра перед проверкой</span>
+                        <span id="image-dimensions" class="text-[11px] font-mono text-slate-400 bg-white/5 px-2 py-0.5 rounded"></span>
+                    </div>
+                    <button type="button" id="reset-image-btn" class="text-xs text-rose-400 hover:text-rose-300 font-medium px-3 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 transition">
+                        ✕ Загрузить другой кадр
+                    </button>
+                </div>
+
+                <!-- Контейнер изображения с интерактивной областью обрезки -->
+                <div class="relative rounded-2xl overflow-hidden bg-cinema-950 border border-white/10 flex items-center justify-center min-h-[260px] max-h-[480px] select-none" id="crop-stage">
+                    <div id="scan-laser" class="scan-beam hidden"></div>
+
+                    <div id="image-wrapper" class="relative inline-block max-w-full max-h-[460px]">
+                        <img id="preview-img" src="" alt="Загруженный кадр" class="block max-w-full max-h-[460px] object-contain transition-transform duration-200" draggable="false">
+
+                        <!-- Рамка ручного выделения области кадра -->
+                        <div id="crop-box" class="crop-box hidden">
+                            <div class="crop-handle nw" data-handle="nw"></div>
+                            <div class="crop-handle ne" data-handle="ne"></div>
+                            <div class="crop-handle sw" data-handle="sw"></div>
+                            <div class="crop-handle se" data-handle="se"></div>
+                            <div class="absolute -top-6 left-0 bg-sky-500 text-slate-950 text-[10px] font-mono font-bold px-2 py-0.5 rounded-t">
+                                Область поиска
                             </div>
                         </div>
-
-                        <!-- Само изображение -->
-                        <img id="previewImage" src="" alt="Загруженный кадр" class="max-h-full max-w-full object-contain transition-all duration-300">
-
-                        <!-- Бейдж режима предпросмотра -->
-                        <div class="absolute top-3 left-3 flex flex-wrap gap-1.5 z-10">
-                            <span id="cropBadge" class="hidden px-2.5 py-1 rounded-lg bg-purple-600/80 backdrop-blur-md text-[11px] font-medium text-white border border-purple-400/30">
-                                ✂️ Полосы обрезаны
-                            </span>
-                            <span id="flipBadge" class="hidden px-2.5 py-1 rounded-lg bg-cyan-600/80 backdrop-blur-md text-[11px] font-medium text-white border border-cyan-400/30">
-                                ↔️ Отзеркалено
-                            </span>
-                        </div>
-
-                        <!-- Кнопка сброса картинки -->
-                        <button type="button" onclick="resetPreview()" title="Загрузить другой кадр" class="absolute top-3 right-3 z-10 p-2 rounded-xl bg-black/70 hover:bg-red-500/80 text-white border border-white/15 backdrop-blur-md transition-colors">
-                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-                            </svg>
-                        </button>
                     </div>
+                </div>
 
-                    <!-- Панель инструментов подготовки скриншота -->
-                    <div class="lg:col-span-5 space-y-4 bg-cinema-950/60 p-5 rounded-2xl border border-white/10">
+                <!-- Инструменты очистки кадра от мусора соцсетей -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    <button type="button" id="toggle-crop-btn" class="p-3 rounded-xl border border-white/10 bg-cinema-900/80 hover:bg-cinema-800 text-left transition flex items-center justify-between gap-2">
                         <div>
-                            <h3 class="text-sm font-bold text-white flex items-center gap-2">
-                                <svg class="w-4 h-4 text-purple-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
-                                </svg>
-                                Улучшение кадра из соцсетей
-                            </h3>
-                            <p class="text-xs text-slate-400 mt-1">Повышает точность поиска, если кадр взят из TikTok или Reels.</p>
+                            <div class="text-xs font-semibold text-white">✂️ Выделить область</div>
+                            <div class="text-[11px] text-slate-400">Обрезать текст TikTok/Reels</div>
                         </div>
+                        <span id="crop-status-badge" class="text-[10px] font-mono px-2 py-0.5 rounded bg-white/10 text-slate-300">ВЫКЛ</span>
+                    </button>
 
-                        <!-- Опция 1: Убрать черные полосы -->
-                        <label class="flex items-center justify-between p-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 cursor-pointer transition-colors">
-                            <div class="pr-3">
-                                <div class="text-xs sm:text-sm font-medium text-slate-200">Убрать черные полосы</div>
-                                <div class="text-[11px] text-slate-400">Авто-поиск и обрезка рамок по краям</div>
-                            </div>
-                            <input type="checkbox" id="optCropBars" onchange="applyImageFilters()" class="w-5 h-5 rounded accent-purple-500 cursor-pointer">
-                        </label>
+                    <button type="button" id="toggle-autoborders-btn" class="p-3 rounded-xl border border-sky-500/40 bg-sky-500/10 hover:bg-sky-500/15 text-left transition flex items-center justify-between gap-2">
+                        <div>
+                            <div class="text-xs font-semibold text-white">⬛ Убрать черные полосы</div>
+                            <div class="text-[11px] text-slate-400">Авто-обрезка рамок экрана</div>
+                        </div>
+                        <span id="borders-status-badge" class="text-[10px] font-mono px-2 py-0.5 rounded bg-sky-500/30 text-sky-200">ВКЛ</span>
+                    </button>
 
-                        <!-- Опция 2: Учитывать отзеркаливание -->
-                        <label class="flex items-center justify-between p-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 cursor-pointer transition-colors">
-                            <div class="pr-3">
-                                <div class="text-xs sm:text-sm font-medium text-slate-200">Отзеркалить кадр (Flip)</div>
-                                <div class="text-[11px] text-slate-400">Исправляет зеркальные нарезки видео</div>
-                            </div>
-                            <input type="checkbox" id="optFlipImage" onchange="applyImageFilters()" class="w-5 h-5 rounded accent-cyan-500 cursor-pointer">
-                        </label>
+                    <button type="button" id="toggle-flip-btn" class="p-3 rounded-xl border border-white/10 bg-cinema-900/80 hover:bg-cinema-800 text-left transition flex items-center justify-between gap-2">
+                        <div>
+                            <div class="text-xs font-semibold text-white">⇄ Отзеркалить кадр</div>
+                            <div class="text-[11px] text-slate-400">Если видео перевернуто</div>
+                        </div>
+                        <span id="flip-status-badge" class="text-[10px] font-mono px-2 py-0.5 rounded bg-white/10 text-slate-300">ВЫКЛ</span>
+                    </button>
+                </div>
 
-                        <!-- Кнопка запуска поиска -->
-                        <button type="button" id="startSearchBtn" onclick="startSearch()" class="w-full py-3.5 px-6 rounded-xl neon-btn text-white font-bold text-sm sm:text-base flex items-center justify-center gap-2.5 cursor-pointer">
-                            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                            </svg>
-                            <span>Найти первоисточник</span>
-                        </button>
+                <!-- Поле контекстной подсказки + кнопка запуска -->
+                <div class="flex flex-col md:flex-row gap-3 pt-1">
+                    <div class="flex-1">
+                        <label for="context-hint" class="sr-only">Подсказка (необязательно)</label>
+                        <input
+                            type="text"
+                            id="context-hint"
+                            placeholder="Необязательная подсказка: например, «корейский сериал», «мультик Pixar», «фильм 2000-х»..."
+                            class="w-full h-12 px-4 rounded-xl bg-cinema-950 border border-white/15 focus:border-sky-400 focus:outline-none text-sm text-white placeholder-slate-500 transition"
+                        >
+                    </div>
+                    <button type="button" id="start-search-btn" class="h-12 px-7 rounded-xl bg-gradient-to-r from-violet-600 via-sky-500 to-emerald-500 hover:brightness-110 text-white font-bold text-sm shadow-lg shadow-sky-500/25 transition flex items-center justify-center gap-2 shrink-0">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+                        </svg>
+                        <span>Точно определить название</span>
+                    </button>
+                </div>
+
+                <!-- Лог пошаговой верификации (показывается во время работы) -->
+                <div id="pipeline-box" class="hidden rounded-2xl bg-cinema-950/90 border border-sky-500/30 p-4 space-y-3">
+                    <div class="flex items-center justify-between text-xs">
+                        <span id="pipeline-status-text" class="font-semibold text-sky-300">Запуск конвейера верификации...</span>
+                        <span id="pipeline-percent" class="font-mono text-slate-400">10%</span>
+                    </div>
+                    <div class="w-full h-2 bg-cinema-800 rounded-full overflow-hidden">
+                        <div id="pipeline-bar" class="h-full bg-gradient-to-r from-violet-500 via-sky-400 to-emerald-400 transition-all duration-300" style="width: 10%"></div>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] font-mono">
+                        <div id="step-1" class="px-2.5 py-1.5 rounded-lg bg-white/5 text-slate-400 border border-white/5">1. Очистка кадра</div>
+                        <div id="step-2" class="px-2.5 py-1.5 rounded-lg bg-white/5 text-slate-400 border border-white/5">2. Анализ улик ИИ</div>
+                        <div id="step-3" class="px-2.5 py-1.5 rounded-lg bg-white/5 text-slate-400 border border-white/5">3. Сверка с базами</div>
+                        <div id="step-4" class="px-2.5 py-1.5 rounded-lg bg-white/5 text-slate-400 border border-white/5">4. Контроль точности</div>
                     </div>
                 </div>
             </div>
-
-            <!-- Готовые примеры кадров для быстрого теста в 1 клик -->
-            <div class="pt-4 border-t border-white/10">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
-                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Нет скриншота под рукой? Протестируйте в 1 клик:</span>
-                    <span class="text-[11px] text-slate-500">Тестовые сцены для проверки нейросети</span>
-                </div>
-                <div id="demoSamplesGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <!-- Карточки демо-примеров рендерятся через JS -->
-                </div>
-            </div>
         </section>
 
-        <!-- Секция с результатами поиска -->
-        <section id="resultsSection" class="hidden space-y-6 animate-fade-in">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-                <h2 class="text-xl sm:text-2xl font-bold text-white flex items-center gap-2.5">
-                    <span class="w-2.5 h-7 rounded-full bg-gradient-to-b from-purple-500 to-cyan-400"></span>
-                    <span>Результат распознавания</span>
-                </h2>
-                <span id="searchSourceBadge" class="text-xs font-mono px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-                    Точное совпадение
-                </span>
-            </div>
+        <!-- Блок результатов проверки -->
+        <section id="result-section" class="hidden space-y-6"></section>
 
-            <!-- Предупреждение о низкой точности (если similarity < 85%) -->
-            <div id="lowConfidenceBanner" class="hidden rounded-2xl p-4 bg-amber-500/10 border border-amber-500/35 flex items-start gap-3 text-amber-200 text-xs sm:text-sm">
-                <span class="text-lg leading-none">⚠️</span>
-                <div class="space-y-1">
-                    <div class="font-bold text-amber-300">Низкое совпадение (&lt;85%) — проверьте результат вручную</div>
-                    <p class="text-amber-200/80 text-xs leading-relaxed">
-                        Кадр может быть сильно обрезан, перекрыт текстом или относиться к другому произведению. Попробуйте включить опции обрезки полос / отзеркаливания выше или проверьте кадр через визуальные поисковики внизу карточки.
-                    </p>
-                </div>
-            </div>
-
-            <!-- Главная карточка лучшего совпадения -->
-            <div id="mainResultCard" class="glass-panel rounded-3xl overflow-hidden border border-purple-500/30 shadow-2xl">
-                <!-- Контент заполняется динамически -->
-            </div>
-
-            <!-- Похожие варианты (альтернативные совпадения) -->
-            <div id="alternativesWrapper" class="space-y-3 pt-2">
-                <h3 class="text-sm font-semibold uppercase tracking-wider text-slate-400">Другие возможные совпадения:</h3>
-                <div id="alternativesGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <!-- Альтернативы заполняются динамически -->
-                </div>
-            </div>
-        </section>
-
-        <!-- Секция истории недавних поисков -->
-        <section id="historySection" class="space-y-4 pt-4">
+        <!-- История проверок -->
+        <section id="history-section" class="glass-card rounded-3xl p-5 sm:p-7 space-y-4">
             <div class="flex items-center justify-between">
-                <h2 class="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
-                    <svg class="w-5 h-5 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                    <span>Недавние поиски</span>
-                </h2>
-                <button id="clearHistoryBtn" onclick="clearHistory()" class="hidden text-xs text-slate-400 hover:text-red-400 transition-colors flex items-center gap-1">
-                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                    </svg>
-                    <span>Очистить историю</span>
+                <div>
+                    <h2 class="text-base sm:text-lg font-bold text-white">Недавние проверки</h2>
+                    <p class="text-xs text-slate-400">Сохраняются локально в вашем браузере</p>
+                </div>
+                <button type="button" id="clear-history-btn" class="text-xs text-slate-400 hover:text-rose-400 px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 transition">
+                    Очистить историю
                 </button>
             </div>
-
-            <div id="historyGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                <!-- Записи истории или пустое состояние -->
+            <div id="history-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                <!-- Заполняется через JS -->
             </div>
         </section>
 
     </main>
 
-    <!-- Подвал сайта -->
-    <footer class="border-t border-white/10 bg-cinema-950/80 py-6 mt-12">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
-            <div class="flex items-center gap-2">
-                <span class="font-bold text-slate-200">КадрПоиск (FrameFinder)</span>
-                <span>•</span>
-                <span>Умный поиск фильмов, аниме и мультфильмов по скриншоту</span>
-            </div>
-            <div class="flex items-center gap-4">
-                <span>Движки: Gemini Vision AI + trace.moe + AniList + iTunes/TVMaze</span>
-                <span class="text-slate-600">|</span>
-                <span>Без фейковых совпадений</span>
-            </div>
+    <footer class="border-t border-white/10 bg-cinema-950/90 py-6 mt-auto">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+            <div><span class="text-slate-300 font-semibold">КадрПоиск / FrameFinder</span> — система верифицированного поиска кино, сериалов и аниме</div>
+            <div>Источники: Gemini Vision • trace.moe • AniList • TVMaze • iTunes</div>
         </div>
     </footer>
 
-    <!-- Скрытый canvas для обработки изображений (обрезка черных полос / отзеркаливание / генерация демо) -->
-    <canvas id="processingCanvas" class="hidden"></canvas>
-
     <script>
-        // =========================================================================
-        // 1. СОСТОЯНИЕ ПРИЛОЖЕНИЯ И КОНФИГУРАЦИЯ
-        // =========================================================================
-        const APP_STATE = {
-            selectedCategory: 'all', // 'all' | 'anime' | 'movie' | 'cartoon'
-            currentImageDataUrl: null,
-            processedImageDataUrl: null,
-            activeDemoId: null,
-            isSearching: false,
+        /**
+         * ============================================================================
+         * КАДРПОИСК / FRAMEFINDER — АРХИТЕКТУРА БЕЗ ГАЛЛЮЦИНАЦИЙ
+         * ============================================================================
+         * 1. Никаких случайных заглушек и выдуманных фильмов.
+         * 2. Порог достоверности: если уверенность < 65% или визуальных улик недостаточно,
+         *    приложение честно сообщает «Не удалось точно определить кадр» и показывает,
+         *    что именно удалось распознать на картинке.
+         * 3. Цепочка рассуждений (Chain-of-Thought): сначала нейросеть фиксирует реальные
+         *    факты в кадре (персонажи, актеры, стиль рисовки, субтитры, окружение),
+         *    затем формирует до 3 кандидатов с аргументами «за» и «против».
+         * 4. Внешняя кросс-проверка:
+         *    - Аниме сверяется с trace.moe (покадровый отпечаток) и AniList.
+         *    - Фильмы, сериалы и мультфильмы проверяются через TVMaze и iTunes Search API
+         *      на реальное существование названия и года выхода.
+         * 5. Цикл исключения ошибок: кнопка «Не то название? Исключить и перепроверить»
+         *    добавляет ошибочный вариант в черный список текущего кадра и запускает
+         *    повторный глубокий анализ.
+         */
+
+        const STATE = {
+            category: 'all',
+            rawImageDataUrl: null,
+            naturalWidth: 0,
+            naturalHeight: 0,
+            autoRemoveBorders: true,
+            flipHorizontal: false,
+            cropEnabled: false,
+            // Нормализованные координаты рамки обрезки (0..1)
+            cropRect: { x: 0.1, y: 0.12, w: 0.8, h: 0.76 },
+            excludedTitles: [],
+            lastCroppedDataUrl: null,
             history: []
         };
 
-        const HISTORY_STORAGE_KEY = 'kadrpoisk_history_v2';
-        const apiKey = ""; // Ключ среды выполнения для Gemini API
+        const HISTORY_KEY = 'kadrpoisk_verified_history_v2';
 
-        // Метаданные для 3 тестовых сцен (отправляются в реальный ИИ-движок при клике!)
-        const DEMO_SAMPLES_META = {
-            anime_sample: {
-                key: 'anime_sample',
-                category: 'anime',
-                badge: 'Тест • Аниме',
-                badgeColor: 'text-purple-300 bg-purple-500/20 border-purple-500/30',
-                title: 'Сумеречное небо с кометой',
-                subtitle: 'Проверка распознавания стиля аниме'
-            },
-            movie_sample: {
-                key: 'movie_sample',
-                category: 'movie',
-                badge: 'Тест • Кино',
-                badgeColor: 'text-amber-300 bg-amber-500/20 border-amber-500/30',
-                title: 'Нео-нуар мегаполис в оранжевом тумане',
-                subtitle: 'Проверка распознавания стиля фильма'
-            },
-            cartoon_sample: {
-                key: 'cartoon_sample',
-                category: 'cartoon',
-                badge: 'Тест • Мультфильм',
-                badgeColor: 'text-cyan-300 bg-cyan-500/20 border-cyan-500/30',
-                title: 'Комикс-портал мультивселенной',
-                subtitle: 'Проверка распознавания стиля анимации'
+        // Утилита уведомлений (замена alert)
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = {
+                info: 'bg-cinema-850 border-sky-500/40 text-slate-100',
+                success: 'bg-cinema-850 border-emerald-500/50 text-emerald-200',
+                warning: 'bg-cinema-850 border-amber-500/50 text-amber-200',
+                error: 'bg-cinema-850 border-rose-500/50 text-rose-200'
+            };
+            toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-xl text-xs sm:text-sm font-medium backdrop-blur-md transition-all duration-300 ${colors[type] || colors.info}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(8px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3400);
+        }
+
+        // Копирование текста в буфер обмена (через execCommand для совместимости с iframe)
+        function copyToClipboard(text) {
+            try {
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                textarea.style.position = 'fixed';
+                textarea.style.opacity = '0';
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                showToast(`Скопировано: «${text}»`, 'success');
+            } catch (e) {
+                showToast('Не удалось скопировать текст', 'error');
             }
-        };
+        }
 
-        // =========================================================================
-        // 2. ИНИЦИАЛИЗАЦИЯ И ГЕНЕРАЦИЯ ТЕСТОВЫХ СЦЕН НА CANVAS
-        // =========================================================================
+        // Инициализация интерфейса и обработчиков
         document.addEventListener('DOMContentLoaded', () => {
+            loadHistory();
             initCategoryTabs();
-            initDragAndDrop();
-            initClipboardPaste();
-            renderDemoSamples();
-            loadHistoryFromStorage();
+            initUploadHandlers();
+            initImageTools();
+            initCropperInteractions();
+
+            document.getElementById('start-search-btn').addEventListener('click', () => {
+                runVerificationPipeline(false);
+            });
+
+            document.getElementById('scroll-history-btn').addEventListener('click', () => {
+                document.getElementById('history-section').scrollIntoView({ behavior: 'smooth' });
+            });
+
+            document.getElementById('clear-history-btn').addEventListener('click', () => {
+                STATE.history = [];
+                localStorage.removeItem(HISTORY_KEY);
+                renderHistory();
+                showToast('История проверок очищена', 'info');
+            });
         });
 
-        /**
-         * Генерирует тестовые сцены на Canvas (без внешних URL)
-         */
-        function generateSceneDataUrl(type) {
-            const canvas = document.createElement('canvas');
-            canvas.width = 640;
-            canvas.height = 360;
-            const ctx = canvas.getContext('2d');
-
-            if (type === 'anime_sample') {
-                const sky = ctx.createLinearGradient(0, 0, 0, 360);
-                sky.addColorStop(0, '#090d26');
-                sky.addColorStop(0.45, '#2b2467');
-                sky.addColorStop(0.78, '#b84a7a');
-                sky.addColorStop(1, '#f59e0b');
-                ctx.fillStyle = sky;
-                ctx.fillRect(0, 0, 640, 360);
-
-                ctx.fillStyle = 'rgba(255,255,255,0.85)';
-                for (let i = 0; i < 45; i++) {
-                    const x = (i * 97) % 640;
-                    const y = (i * 53) % 190;
-                    ctx.beginPath();
-                    ctx.arc(x, y, (i % 2) + 0.8, 0, Math.PI * 2);
-                    ctx.fill();
-                }
-
-                const cometGrad = ctx.createLinearGradient(480, 65, 160, 175);
-                cometGrad.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
-                cometGrad.addColorStop(0.3, 'rgba(125, 211, 252, 0.7)');
-                cometGrad.addColorStop(1, 'rgba(192, 132, 252, 0)');
-                ctx.strokeStyle = cometGrad;
-                ctx.lineWidth = 6;
-                ctx.lineCap = 'round';
-                ctx.beginPath();
-                ctx.moveTo(480, 65);
-                ctx.lineTo(180, 168);
-                ctx.stroke();
-
-                ctx.fillStyle = '#ffffff';
-                ctx.beginPath();
-                ctx.arc(480, 65, 5, 0, Math.PI * 2);
-                ctx.fill();
-
-                ctx.fillStyle = '#0f132e';
-                ctx.beginPath();
-                ctx.moveTo(0, 270);
-                ctx.lineTo(140, 210);
-                ctx.lineTo(290, 260);
-                ctx.lineTo(460, 195);
-                ctx.lineTo(640, 255);
-                ctx.lineTo(640, 360);
-                ctx.lineTo(0, 360);
-                ctx.closePath();
-                ctx.fill();
-            } else if (type === 'movie_sample') {
-                const bg = ctx.createLinearGradient(0, 0, 640, 360);
-                bg.addColorStop(0, '#090a10');
-                bg.addColorStop(0.5, '#1e1b2e');
-                bg.addColorStop(1, '#451a10');
-                ctx.fillStyle = bg;
-                ctx.fillRect(0, 0, 640, 360);
-
-                const glow = ctx.createRadialGradient(320, 170, 10, 320, 170, 210);
-                glow.addColorStop(0, 'rgba(251, 146, 60, 0.85)');
-                glow.addColorStop(0.5, 'rgba(234, 88, 12, 0.25)');
-                glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
-                ctx.fillStyle = glow;
-                ctx.fillRect(0, 0, 640, 360);
-
-                const buildings = [
-                    [30, 110, 75, 250], [120, 70, 90, 290], [230, 140, 65, 220],
-                    [350, 85, 85, 275], [455, 125, 70, 235], [540, 60, 80, 300]
-                ];
-                ctx.fillStyle = '#07080d';
-                buildings.forEach(([x, y, w, h]) => {
-                    ctx.fillRect(x, y, w, h);
-                    ctx.fillStyle = x % 2 === 0 ? '#06b6d4' : '#f43f5e';
-                    ctx.fillRect(x + 12, y + 30, 8, 45);
-                    ctx.fillStyle = '#07080d';
-                });
-
-                // Специально оставляем кино-рамки, чтобы можно было протестировать авто-обрезку полос
-                ctx.fillStyle = '#000000';
-                ctx.fillRect(0, 0, 640, 34);
-                ctx.fillRect(0, 326, 640, 34);
-            } else {
-                const bg = ctx.createLinearGradient(0, 0, 640, 360);
-                bg.addColorStop(0, '#1e1035');
-                bg.addColorStop(0.5, '#4c1d95');
-                bg.addColorStop(1, '#0e7490');
-                ctx.fillStyle = bg;
-                ctx.fillRect(0, 0, 640, 360);
-
-                const colors = ['#f43f5e', '#22d3ee', '#facc15', '#a855f7'];
-                colors.forEach((col, idx) => {
-                    ctx.strokeStyle = col;
-                    ctx.lineWidth = 7 - idx;
-                    ctx.beginPath();
-                    ctx.ellipse(320, 180, 145 - idx * 24, 95 - idx * 15, -0.15, 0, Math.PI * 2);
-                    ctx.stroke();
-                });
-
-                ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
-                for (let x = 20; x < 640; x += 24) {
-                    for (let y = 20; y < 360; y += 24) {
-                        ctx.beginPath();
-                        ctx.arc(x, y, 2.2, 0, Math.PI * 2);
-                        ctx.fill();
-                    }
-                }
-            }
-
-            return canvas.toDataURL('image/jpeg', 0.92);
-        }
-
-        function renderDemoSamples() {
-            const container = document.getElementById('demoSamplesGrid');
-            const samples = Object.values(DEMO_SAMPLES_META);
-
-            container.innerHTML = samples.map(sample => {
-                const imgUrl = generateSceneDataUrl(sample.key);
-                return `
-                    <button type="button" onclick="loadDemoSample('${sample.key}')" class="glass-card rounded-2xl p-2.5 flex items-center gap-3 text-left group cursor-pointer">
-                        <div class="w-20 h-14 rounded-xl overflow-hidden flex-shrink-0 border border-white/10 relative">
-                            <img src="${imgUrl}" alt="${sample.title}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300">
-                        </div>
-                        <div class="min-w-0 flex-1">
-                            <span class="inline-block text-[10px] font-semibold px-2 py-0.5 rounded-md border ${sample.badgeColor} mb-1">
-                                ${sample.badge}
-                            </span>
-                            <div class="text-xs font-semibold text-white truncate group-hover:text-cyan-300 transition-colors">
-                                ${sample.title}
-                            </div>
-                            <div class="text-[11px] text-slate-400 truncate">${sample.subtitle}</div>
-                        </div>
-                    </button>
-                `;
-            }).join('');
-        }
-
-        // =========================================================================
-        // 3. ОБРАБОТКА ВВОДА И РЕАЛЬНАЯ ПРЕДОБРАБОТКА КАДРА НА CANVAS
-        // =========================================================================
+        // Переключение категорий
         function initCategoryTabs() {
-            const buttons = document.querySelectorAll('.cat-btn');
-            buttons.forEach(btn => {
+            const tabs = document.querySelectorAll('.cat-tab');
+            tabs.forEach(btn => {
                 btn.addEventListener('click', () => {
-                    buttons.forEach(b => {
-                        b.classList.remove('active', 'bg-gradient-to-r', 'from-purple-600/80', 'to-cyan-600/80', 'text-white', 'shadow-md', 'font-semibold');
-                        b.classList.add('text-slate-400', 'font-medium');
+                    tabs.forEach(t => {
+                        t.className = 'cat-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-400 hover:text-white transition';
                     });
-                    btn.classList.add('active', 'bg-gradient-to-r', 'from-purple-600/80', 'to-cyan-600/80', 'text-white', 'shadow-md', 'font-semibold');
-                    btn.classList.remove('text-slate-400', 'font-medium');
-                    APP_STATE.selectedCategory = btn.dataset.category;
+                    btn.className = 'cat-tab active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-gradient-to-r from-violet-600 to-sky-600 text-white shadow transition';
+                    STATE.category = btn.dataset.cat;
                 });
             });
         }
 
-        function initDragAndDrop() {
-            const dropZone = document.getElementById('dropZone');
-            const fileInput = document.getElementById('fileInput');
+        // Загрузка файла: клик, Drag&Drop, Ctrl+V
+        function initUploadHandlers() {
+            const dropzone = document.getElementById('dropzone');
+            const fileInput = document.getElementById('file-input');
 
-            dropZone.addEventListener('click', () => fileInput.click());
+            dropzone.addEventListener('click', () => fileInput.click());
 
             fileInput.addEventListener('change', (e) => {
                 if (e.target.files && e.target.files[0]) {
-                    handleImageFile(e.target.files[0]);
+                    handleFileObject(e.target.files[0]);
                 }
             });
 
-            ['dragenter', 'dragover'].forEach(evtName => {
-                dropZone.addEventListener(evtName, (e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    dropZone.classList.add('border-cyan-400', 'bg-cinema-800/80', 'scale-[1.01]');
-                });
+            dropzone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                dropzone.classList.add('border-sky-400', 'bg-cinema-850');
             });
 
-            ['dragleave', 'drop'].forEach(evtName => {
-                dropZone.addEventListener(evtName, (e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    dropZone.classList.remove('border-cyan-400', 'bg-cinema-800/80', 'scale-[1.01]');
-                });
+            dropzone.addEventListener('dragleave', () => {
+                dropzone.classList.remove('border-sky-400', 'bg-cinema-850');
             });
 
-            dropZone.addEventListener('drop', (e) => {
-                const files = e.dataTransfer?.files;
-                if (files && files[0]) {
-                    handleImageFile(files[0]);
+            dropzone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dropzone.classList.remove('border-sky-400', 'bg-cinema-850');
+                if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+                    handleFileObject(e.dataTransfer.files[0]);
                 }
             });
-        }
 
-        function initClipboardPaste() {
-            document.addEventListener('paste', (e) => {
+            // Вставка изображения через Ctrl+V
+            window.addEventListener('paste', (e) => {
                 const items = e.clipboardData?.items;
                 if (!items) return;
-
-                for (let i = 0; i < items.length; i++) {
-                    if (items[i].type.indexOf('image') !== -1) {
-                        const blob = items[i].getAsFile();
-                        if (blob) {
-                            APP_STATE.activeDemoId = null;
-                            handleImageFile(blob);
-                            showToast('Скриншот успешно вставлен из буфера обмена!', 'success');
+                for (const item of items) {
+                    if (item.type.startsWith('image/')) {
+                        const file = item.getAsFile();
+                        if (file) {
+                            handleFileObject(file);
+                            showToast('Скриншот вставлен из буфера обмена', 'success');
                             break;
                         }
                     }
                 }
             });
+
+            document.getElementById('reset-image-btn').addEventListener('click', () => {
+                STATE.rawImageDataUrl = null;
+                STATE.excludedTitles = [];
+                STATE.cropEnabled = false;
+                STATE.flipHorizontal = false;
+                fileInput.value = '';
+                document.getElementById('editor-panel').classList.add('hidden');
+                document.getElementById('result-section').classList.add('hidden');
+                document.getElementById('dropzone').classList.remove('hidden');
+                updateToolBadges();
+            });
         }
 
-        function handleImageFile(file) {
+        function handleFileObject(file) {
             if (!file.type.startsWith('image/')) {
-                showToast('Пожалуйста, загрузите файл изображения (JPG, PNG, WEBP).', 'error');
+                showToast('Пожалуйста, загрузите файл изображения (PNG, JPG, WEBP)', 'error');
                 return;
             }
-
-            APP_STATE.activeDemoId = null;
             const reader = new FileReader();
-            reader.onload = (event) => {
-                setPreviewImage(event.target.result);
-            };
-            reader.onerror = () => {
-                showToast('Не удалось прочитать файл изображения.', 'error');
+            reader.onload = (ev) => {
+                const img = new Image();
+                img.onload = () => {
+                    STATE.rawImageDataUrl = ev.target.result;
+                    STATE.naturalWidth = img.naturalWidth;
+                    STATE.naturalHeight = img.naturalHeight;
+                    STATE.excludedTitles = [];
+                    STATE.cropRect = { x: 0.1, y: 0.12, w: 0.8, h: 0.76 };
+
+                    const previewImg = document.getElementById('preview-img');
+                    previewImg.src = ev.target.result;
+                    previewImg.style.transform = 'scaleX(1)';
+
+                    document.getElementById('image-dimensions').textContent = `${img.naturalWidth}×${img.naturalHeight}px`;
+                    document.getElementById('dropzone').classList.add('hidden');
+                    document.getElementById('editor-panel').classList.remove('hidden');
+                    document.getElementById('result-section').classList.add('hidden');
+                    document.getElementById('pipeline-box').classList.add('hidden');
+
+                    updateCropBoxDOM();
+                };
+                img.src = ev.target.result;
             };
             reader.readAsDataURL(file);
         }
 
-        function loadDemoSample(demoKey) {
-            const sampleMeta = DEMO_SAMPLES_META[demoKey];
-            if (!sampleMeta) return;
+        // Инструменты подготовки кадра (обрезка, авто-рамки, отзеркаливание)
+        function initImageTools() {
+            document.getElementById('toggle-crop-btn').addEventListener('click', () => {
+                STATE.cropEnabled = !STATE.cropEnabled;
+                updateToolBadges();
+                updateCropBoxDOM();
+            });
 
-            APP_STATE.activeDemoId = demoKey;
-            const generatedUrl = generateSceneDataUrl(demoKey);
-            setPreviewImage(generatedUrl);
+            document.getElementById('toggle-autoborders-btn').addEventListener('click', () => {
+                STATE.autoRemoveBorders = !STATE.autoRemoveBorders;
+                updateToolBadges();
+            });
 
-            const targetBtn = document.querySelector(`.cat-btn[data-category="${sampleMeta.category}"]`);
-            if (targetBtn) targetBtn.click();
-
-            setTimeout(() => startSearch(), 200);
-        }
-
-        function setPreviewImage(dataUrl) {
-            APP_STATE.currentImageDataUrl = dataUrl;
-            APP_STATE.processedImageDataUrl = dataUrl;
-
-            document.getElementById('optCropBars').checked = false;
-            document.getElementById('optFlipImage').checked = false;
-            document.getElementById('cropBadge').classList.add('hidden');
-            document.getElementById('flipBadge').classList.add('hidden');
-
-            const previewImg = document.getElementById('previewImage');
-            previewImg.src = dataUrl;
-
-            document.getElementById('dropZone').classList.add('hidden');
-            document.getElementById('previewSection').classList.remove('hidden');
-        }
-
-        /**
-         * Сканирует пиксели на Canvas и находит реальные границы черных полос (letterbox / pillarbox)
-         */
-        function detectBlackBarBounds(ctx, width, height) {
-            const imgData = ctx.getImageData(0, 0, width, height).data;
-            const lumaThreshold = 18; // Порог яркости для почти черных пикселей
-
-            const isRowBlack = (y) => {
-                let nonBlackCount = 0;
-                const step = Math.max(1, Math.floor(width / 64));
-                let samples = 0;
-                for (let x = 0; x < width; x += step) {
-                    const idx = (y * width + x) * 4;
-                    const luma = 0.299 * imgData[idx] + 0.587 * imgData[idx + 1] + 0.114 * imgData[idx + 2];
-                    if (luma > lumaThreshold) nonBlackCount++;
-                    samples++;
-                }
-                return (nonBlackCount / samples) < 0.05;
-            };
-
-            const isColBlack = (x, topY, bottomY) => {
-                let nonBlackCount = 0;
-                const step = Math.max(1, Math.floor((bottomY - topY) / 48));
-                let samples = 0;
-                for (let y = topY; y < bottomY; y += step) {
-                    const idx = (y * width + x) * 4;
-                    const luma = 0.299 * imgData[idx] + 0.587 * imgData[idx + 1] + 0.114 * imgData[idx + 2];
-                    if (luma > lumaThreshold) nonBlackCount++;
-                    samples++;
-                }
-                return (nonBlackCount / samples) < 0.05;
-            };
-
-            let top = 0;
-            let bottom = height - 1;
-            const maxVerticalTrim = Math.floor(height * 0.35);
-
-            while (top < maxVerticalTrim && isRowBlack(top)) top++;
-            while (bottom > height - 1 - maxVerticalTrim && isRowBlack(bottom)) bottom--;
-
-            let left = 0;
-            let right = width - 1;
-            const maxHorizontalTrim = Math.floor(width * 0.35);
-
-            while (left < maxHorizontalTrim && isColBlack(left, top, bottom)) left++;
-            while (right > width - 1 - maxHorizontalTrim && isColBlack(right, top, bottom)) right--;
-
-            // Если черные полосы не обнаружены вовсе — делаем деликатную обрезку рамок TikTok (8% сверху/снизу)
-            if (top === 0 && bottom === height - 1 && left === 0 && right === width - 1) {
-                top = Math.floor(height * 0.08);
-                bottom = height - 1 - top;
-            }
-
-            return {
-                x: left,
-                y: top,
-                w: Math.max(20, right - left + 1),
-                h: Math.max(20, bottom - top + 1)
-            };
-        }
-
-        /**
-         * Применяет обрезку черных полос и горизонтальное отзеркаливание на реальном Canvas
-         * и сохраняет итоговые байты изображения для отправки в API
-         */
-        function applyImageFilters() {
-            return new Promise((resolve) => {
-                if (!APP_STATE.currentImageDataUrl) {
-                    resolve(null);
-                    return;
-                }
-
-                const shouldCrop = document.getElementById('optCropBars').checked;
-                const shouldFlip = document.getElementById('optFlipImage').checked;
-
-                document.getElementById('cropBadge').classList.toggle('hidden', !shouldCrop);
-                document.getElementById('flipBadge').classList.toggle('hidden', !shouldFlip);
-
-                const img = new Image();
-                img.onload = () => {
-                    const tempCanvas = document.createElement('canvas');
-                    tempCanvas.width = img.width;
-                    tempCanvas.height = img.height;
-                    const tempCtx = tempCanvas.getContext('2d');
-                    tempCtx.drawImage(img, 0, 0);
-
-                    let bounds = { x: 0, y: 0, w: img.width, h: img.height };
-                    if (shouldCrop) {
-                        bounds = detectBlackBarBounds(tempCtx, img.width, img.height);
-                    }
-
-                    const outCanvas = document.getElementById('processingCanvas');
-                    outCanvas.width = bounds.w;
-                    outCanvas.height = bounds.h;
-                    const outCtx = outCanvas.getContext('2d');
-
-                    outCtx.save();
-                    if (shouldFlip) {
-                        outCtx.translate(outCanvas.width, 0);
-                        outCtx.scale(-1, 1);
-                    }
-                    outCtx.drawImage(
-                        tempCanvas,
-                        bounds.x, bounds.y, bounds.w, bounds.h,
-                        0, 0, bounds.w, bounds.h
-                    );
-                    outCtx.restore();
-
-                    const updatedUrl = outCanvas.toDataURL('image/jpeg', 0.92);
-                    APP_STATE.processedImageDataUrl = updatedUrl;
-                    document.getElementById('previewImage').src = updatedUrl;
-                    resolve(updatedUrl);
-                };
-                img.onerror = () => resolve(APP_STATE.currentImageDataUrl);
-                img.src = APP_STATE.currentImageDataUrl;
+            document.getElementById('toggle-flip-btn').addEventListener('click', () => {
+                STATE.flipHorizontal = !STATE.flipHorizontal;
+                const previewImg = document.getElementById('preview-img');
+                previewImg.style.transform = STATE.flipHorizontal ? 'scaleX(-1)' : 'scaleX(1)';
+                updateToolBadges();
             });
         }
 
-        function resetPreview() {
-            APP_STATE.currentImageDataUrl = null;
-            APP_STATE.processedImageDataUrl = null;
-            APP_STATE.activeDemoId = null;
-            document.getElementById('fileInput').value = '';
-            document.getElementById('previewSection').classList.add('hidden');
-            document.getElementById('dropZone').classList.remove('hidden');
+        function updateToolBadges() {
+            const cropBtn = document.getElementById('toggle-crop-btn');
+            const cropBadge = document.getElementById('crop-status-badge');
+            if (STATE.cropEnabled) {
+                cropBtn.classList.add('border-sky-500/40', 'bg-sky-500/10');
+                cropBadge.textContent = 'ВКЛ';
+                cropBadge.className = 'text-[10px] font-mono px-2 py-0.5 rounded bg-sky-500/30 text-sky-200';
+            } else {
+                cropBtn.classList.remove('border-sky-500/40', 'bg-sky-500/10');
+                cropBadge.textContent = 'ВЫКЛ';
+                cropBadge.className = 'text-[10px] font-mono px-2 py-0.5 rounded bg-white/10 text-slate-300';
+            }
+
+            const bordersBtn = document.getElementById('toggle-autoborders-btn');
+            const bordersBadge = document.getElementById('borders-status-badge');
+            if (STATE.autoRemoveBorders) {
+                bordersBtn.classList.add('border-sky-500/40', 'bg-sky-500/10');
+                bordersBadge.textContent = 'ВКЛ';
+                bordersBadge.className = 'text-[10px] font-mono px-2 py-0.5 rounded bg-sky-500/30 text-sky-200';
+            } else {
+                bordersBtn.classList.remove('border-sky-500/40', 'bg-sky-500/10');
+                bordersBadge.textContent = 'ВЫКЛ';
+                bordersBadge.className = 'text-[10px] font-mono px-2 py-0.5 rounded bg-white/10 text-slate-300';
+            }
+
+            const flipBtn = document.getElementById('toggle-flip-btn');
+            const flipBadge = document.getElementById('flip-status-badge');
+            if (STATE.flipHorizontal) {
+                flipBtn.classList.add('border-sky-500/40', 'bg-sky-500/10');
+                flipBadge.textContent = 'ВКЛ';
+                flipBadge.className = 'text-[10px] font-mono px-2 py-0.5 rounded bg-sky-500/30 text-sky-200';
+            } else {
+                flipBtn.classList.remove('border-sky-500/40', 'bg-sky-500/10');
+                flipBadge.textContent = 'ВЫКЛ';
+                flipBadge.className = 'text-[10px] font-mono px-2 py-0.5 rounded bg-white/10 text-slate-300';
+            }
         }
 
-        function resetApp() {
-            resetPreview();
-            document.getElementById('resultsSection').classList.add('hidden');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
+        // Интерактивное перетаскивание и изменение размера рамки обрезки
+        function initCropperInteractions() {
+            const cropBox = document.getElementById('crop-box');
+            const wrapper = document.getElementById('image-wrapper');
+            let dragMode = null; // 'move' | 'nw' | 'ne' | 'sw' | 'se'
+            let startX = 0, startY = 0;
+            let startRect = null;
 
-        // =========================================================================
-        // 4. РЕАЛЬНЫЙ МНОГОДВИЖКОВЫЙ ПОИСК (TRACE.MOE + GEMINI VISION + МЕТАДАННЫЕ)
-        // =========================================================================
-        async function startSearch() {
-            if (!APP_STATE.processedImageDataUrl || APP_STATE.isSearching) return;
-
-            APP_STATE.isSearching = true;
-            const searchBtn = document.getElementById('startSearchBtn');
-            const scannerOverlay = document.getElementById('scannerOverlay');
-            const statusText = document.getElementById('scanStatusText');
-            const progressBar = document.getElementById('scanProgressBar');
-            const scanPercent = document.getElementById('scanPercent');
-
-            searchBtn.disabled = true;
-            searchBtn.classList.add('opacity-60', 'cursor-not-allowed');
-            scannerOverlay.classList.remove('hidden');
-
-            const updateStep = (pct, text) => {
-                progressBar.style.width = `${pct}%`;
-                scanPercent.textContent = `${pct}%`;
-                statusText.textContent = text;
+            const onPointerDown = (e) => {
+                if (!STATE.cropEnabled) return;
+                e.preventDefault();
+                const point = e.touches ? e.touches[0] : e;
+                startX = point.clientX;
+                startY = point.clientY;
+                startRect = { ...STATE.cropRect };
+                dragMode = e.target.dataset.handle || 'move';
             };
 
-            try {
-                // Гарантируем, что актуальные фильтры Canvas применены к байтам
-                updateStep(15, 'Подготовка и оптимизация пикселей кадра...');
-                const finalImageDataUrl = await applyImageFilters();
+            const onPointerMove = (e) => {
+                if (!dragMode || !STATE.cropEnabled) return;
+                const point = e.touches ? e.touches[0] : e;
+                const bounds = wrapper.getBoundingClientRect();
+                if (!bounds.width || !bounds.height) return;
 
-                let resultData = null;
-                let sourceType = 'gemini_vision';
+                const dx = (point.clientX - startX) / bounds.width;
+                const dy = (point.clientY - startY) / bounds.height;
+                const minSize = 0.12;
 
-                // Ветка A: Пользователь выбрал категорию «Аниме» или «Всё подряд» -> пробуем точный покадровый поиск trace.moe
-                if (APP_STATE.selectedCategory === 'anime' || APP_STATE.selectedCategory === 'all') {
-                    updateStep(35, 'Покадровый поиск по базе аниме trace.moe...');
-                    let traceResult = null;
+                let { x, y, w, h } = startRect;
+
+                if (dragMode === 'move') {
+                    x = Math.max(0, Math.min(1 - w, x + dx));
+                    y = Math.max(0, Math.min(1 - h, y + dy));
+                } else {
+                    if (dragMode.includes('w')) {
+                        const newX = Math.max(0, Math.min(x + w - minSize, x + dx));
+                        w = w + (x - newX);
+                        x = newX;
+                    }
+                    if (dragMode.includes('e')) {
+                        w = Math.max(minSize, Math.min(1 - x, w + dx));
+                    }
+                    if (dragMode.includes('n')) {
+                        const newY = Math.max(0, Math.min(y + h - minSize, y + dy));
+                        h = h + (y - newY);
+                        y = newY;
+                    }
+                    if (dragMode.includes('s')) {
+                        h = Math.max(minSize, Math.min(1 - y, h + dy));
+                    }
+                }
+
+                STATE.cropRect = { x, y, w, h };
+                updateCropBoxDOM();
+            };
+
+            const onPointerUp = () => {
+                dragMode = null;
+            };
+
+            cropBox.addEventListener('mousedown', onPointerDown);
+            cropBox.addEventListener('touchstart', onPointerDown, { passive: false });
+            window.addEventListener('mousemove', onPointerMove);
+            window.addEventListener('touchmove', onPointerMove, { passive: false });
+            window.addEventListener('mouseup', onPointerUp);
+            window.addEventListener('touchend', onPointerUp);
+        }
+
+        function updateCropBoxDOM() {
+            const cropBox = document.getElementById('crop-box');
+            if (!STATE.cropEnabled) {
+                cropBox.classList.add('hidden');
+                return;
+            }
+            cropBox.classList.remove('hidden');
+            cropBox.style.left = `${STATE.cropRect.x * 100}%`;
+            cropBox.style.top = `${STATE.cropRect.y * 100}%`;
+            cropBox.style.width = `${STATE.cropRect.w * 100}%`;
+            cropBox.style.height = `${STATE.cropRect.h * 100}%`;
+        }
+
+        /**
+         * Шаг 1 конвейера: Подготовка изображения на Canvas
+         * - Применяет пользовательскую обрезку (если включена)
+         * - Отзеркаливает кадр (если включено)
+         * - Аккуратно срезает сплошные черные поля сверху/снизу/по бокам (TikTok/Reels леттербокс)
+         */
+        function prepareCleanFrameCanvas(dataUrl) {
+            return new Promise((resolve, reject) => {
+                const img = new Image();
+                img.onload = () => {
                     try {
-                        traceResult = await searchViaTraceMoe(finalImageDataUrl);
-                    } catch (e) {
-                        console.warn('trace.moe недоступен или не нашел совпадений:', e);
-                    }
+                        let sx = 0, sy = 0, sw = img.naturalWidth, sh = img.naturalHeight;
 
-                    // Если trace.moe дал уверенное совпадение (>= 85%) — используем его как главный результат!
-                    if (traceResult && traceResult.similarity >= 85) {
-                        resultData = traceResult;
-                        sourceType = 'trace_moe';
-                    } else {
-                        // Если сходство < 85% или это не аниме — подключаем Gemini Vision AI для точного распознавания
-                        updateStep(65, 'Анализ сцены через нейросеть Gemini Vision AI...');
-                        try {
-                            const geminiResult = await searchViaGeminiVision(finalImageDataUrl, APP_STATE.selectedCategory);
-                            // Выбираем лучший результат между Gemini Vision и низкоуверенным trace.moe
-                            if (geminiResult && (!traceResult || geminiResult.similarity >= traceResult.similarity || APP_STATE.selectedCategory !== 'anime')) {
-                                resultData = geminiResult;
-                                sourceType = 'gemini_vision';
-                            } else {
-                                resultData = traceResult;
-                                sourceType = 'trace_moe';
-                            }
-                        } catch (geminiErr) {
-                            console.warn('Ошибка Gemini Vision:', geminiErr);
-                            if (traceResult) {
-                                resultData = traceResult;
-                                sourceType = 'trace_moe';
-                            } else {
-                                throw geminiErr;
-                            }
+                        // 1. Ручная обрезка области
+                        if (STATE.cropEnabled) {
+                            sx = Math.round(STATE.cropRect.x * img.naturalWidth);
+                            sy = Math.round(STATE.cropRect.y * img.naturalHeight);
+                            sw = Math.max(32, Math.round(STATE.cropRect.w * img.naturalWidth));
+                            sh = Math.max(32, Math.round(STATE.cropRect.h * img.naturalHeight));
                         }
+
+                        // Промежуточный canvas для отзеркаливания и анализа рамок
+                        const tempCanvas = document.createElement('canvas');
+                        tempCanvas.width = sw;
+                        tempCanvas.height = sh;
+                        const tCtx = tempCanvas.getContext('2d');
+
+                        if (STATE.flipHorizontal) {
+                            tCtx.translate(sw, 0);
+                            tCtx.scale(-1, 1);
+                        }
+                        tCtx.drawImage(img, sx, sy, sw, sh, 0, 0, sw, sh);
+
+                        // 2. Авто-удаление черных полос по краям (только если не задана ручная обрезка)
+                        let cropTop = 0, cropBottom = sh, cropLeft = 0, cropRight = sw;
+                        if (STATE.autoRemoveBorders && !STATE.cropEnabled && sw > 120 && sh > 120) {
+                            const imgData = tCtx.getImageData(0, 0, sw, sh).data;
+                            const isRowBlack = (y) => {
+                                let darkPixels = 0;
+                                const step = Math.max(1, Math.floor(sw / 80));
+                                let totalSamples = 0;
+                                for (let x = 0; x < sw; x += step) {
+                                    const idx = (y * sw + x) * 4;
+                                    const lum = (imgData[idx] + imgData[idx + 1] + imgData[idx + 2]) / 3;
+                                    if (lum < 16) darkPixels++;
+                                    totalSamples++;
+                                }
+                                return (darkPixels / totalSamples) > 0.96;
+                            };
+
+                            const isColBlack = (x) => {
+                                let darkPixels = 0;
+                                const step = Math.max(1, Math.floor(sh / 80));
+                                let totalSamples = 0;
+                                for (let y = 0; y < sh; y += step) {
+                                    const idx = (y * sw + x) * 4;
+                                    const lum = (imgData[idx] + imgData[idx + 1] + imgData[idx + 2]) / 3;
+                                    if (lum < 16) darkPixels++;
+                                    totalSamples++;
+                                }
+                                return (darkPixels / totalSamples) > 0.96;
+                            };
+
+                            while (cropTop < sh * 0.35 && isRowBlack(cropTop)) cropTop++;
+                            while (cropBottom > sh * 0.65 && isRowBlack(cropBottom - 1)) cropBottom--;
+                            while (cropLeft < sw * 0.35 && isColBlack(cropLeft)) cropLeft++;
+                            while (cropRight > sw * 0.65 && isColBlack(cropRight - 1)) cropRight--;
+                        }
+
+                        const finalW = Math.max(32, cropRight - cropLeft);
+                        const finalH = Math.max(32, cropBottom - cropTop);
+
+                        // Масштабируем до оптимального разрешения (макс. 1280px по длинной стороне)
+                        const maxSide = 1280;
+                        const scale = Math.min(1, maxSide / Math.max(finalW, finalH));
+                        const outW = Math.round(finalW * scale);
+                        const outH = Math.round(finalH * scale);
+
+                        const outCanvas = document.createElement('canvas');
+                        outCanvas.width = outW;
+                        outCanvas.height = outH;
+                        const outCtx = outCanvas.getContext('2d');
+                        outCtx.drawImage(tempCanvas, cropLeft, cropTop, finalW, finalH, 0, 0, outW, outH);
+
+                        resolve(outCanvas.toDataURL('image/jpeg', 0.92));
+                    } catch (err) {
+                        reject(err);
                     }
+                };
+                img.onerror = () => reject(new Error('Не удалось обработать изображение'));
+                img.src = dataUrl;
+            });
+        }
+
+        // Обновление индикатора прогресса
+        function setPipelineProgress(percent, statusText, activeStep) {
+            const box = document.getElementById('pipeline-box');
+            box.classList.remove('hidden');
+            document.getElementById('pipeline-bar').style.width = `${percent}%`;
+            document.getElementById('pipeline-percent').textContent = `${percent}%`;
+            document.getElementById('pipeline-status-text').textContent = statusText;
+
+            for (let i = 1; i <= 4; i++) {
+                const el = document.getElementById(`step-${i}`);
+                if (i < activeStep) {
+                    el.className = 'px-2.5 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+                } else if (i === activeStep) {
+                    el.className = 'px-2.5 py-1.5 rounded-lg bg-sky-500/20 text-sky-200 border border-sky-500/40 animate-pulse';
+                } else {
+                    el.className = 'px-2.5 py-1.5 rounded-lg bg-white/5 text-slate-500 border border-white/5';
                 }
-                // Ветка B: Фильмы, сериалы или мультфильмы -> сразу запускаем Gemini Vision AI + обогащение постерами
-                else {
-                    updateStep(45, 'Распознавание фильма / мультфильма через Gemini Vision AI...');
-                    resultData = await searchViaGeminiVision(finalImageDataUrl, APP_STATE.selectedCategory);
-                    sourceType = 'gemini_vision';
-                }
-
-                if (!resultData) {
-                    throw new Error('Не удалось распознать кадр');
-                }
-
-                updateStep(100, 'Первоисточник определен!');
-                await sleep(250);
-
-                renderSearchResult(resultData, sourceType);
-                saveResultToHistory(resultData);
-
-            } catch (err) {
-                console.error('Ошибка поиска:', err);
-                renderUnrecognizedState(APP_STATE.processedImageDataUrl);
-                showToast('Не удалось автоматически определить название. Попробуйте обрезать рамки или проверьте через Google Lens.', 'error');
-            } finally {
-                APP_STATE.isSearching = false;
-                searchBtn.disabled = false;
-                searchBtn.classList.remove('opacity-60', 'cursor-not-allowed');
-                scannerOverlay.classList.add('hidden');
             }
         }
 
         /**
-         * ДВИЖОК 1: Реальный поиск по базе аниме trace.moe + метаданные AniList GraphQL
+         * ============================================================================
+         * ГЛАВНЫЙ КОНВЕЙЕР ВЕРИФИКАЦИИ (БЕЗ ГАЛЛЮЦИНАЦИЙ)
+         * ============================================================================
          */
-        async function searchViaTraceMoe(imageDataUrl) {
+        async function runVerificationPipeline(isReverify = false) {
+            if (!STATE.rawImageDataUrl) {
+                showToast('Сначала загрузите или вставьте скриншот', 'warning');
+                return;
+            }
+
+            const searchBtn = document.getElementById('start-search-btn');
+            const scanLaser = document.getElementById('scan-laser');
+            searchBtn.disabled = true;
+            searchBtn.classList.add('opacity-60', 'cursor-not-allowed');
+            scanLaser.classList.remove('hidden');
+
+            try {
+                // ШАГ 1: Подготовка и очистка кадра
+                setPipelineProgress(18, 'Шаг 1/4: Очистка кадра от рамок и лишнего текста...', 1);
+                const cleanDataUrl = await prepareCleanFrameCanvas(STATE.rawImageDataUrl);
+                STATE.lastCroppedDataUrl = cleanDataUrl;
+
+                // ШАГ 2: Глубокий визуальный анализ с цепочкой рассуждений через Gemini Vision
+                setPipelineProgress(42, isReverify
+                    ? 'Шаг 2/4: Повторный анализ с исключением ошибочных вариантов...'
+                    : 'Шаг 2/4: Извлечение визуальных улик (лица, стиль, логотипы)...', 2);
+
+                const userHint = document.getElementById('context-hint').value.trim();
+                const aiReport = await analyzeFrameWithStrictGemini(cleanDataUrl, STATE.category, userHint, STATE.excludedTitles);
+
+                // ШАГ 3: Кросс-проверка по реальным внешним базам (trace.moe, AniList, TVMaze, iTunes)
+                setPipelineProgress(74, 'Шаг 3/4: Сверка кандидатов с внешними базами кино и аниме...', 3);
+
+                let traceMatch = null;
+                const shouldCheckAnime = STATE.category === 'anime' ||
+                    (STATE.category === 'all' && (aiReport.detectedMedium === 'anime' || aiReport.confidence < 75));
+
+                if (shouldCheckAnime) {
+                    try {
+                        traceMatch = await queryTraceMoeAndAniList(cleanDataUrl);
+                    } catch (e) {
+                        console.warn('trace.moe недоступен:', e);
+                    }
+                }
+
+                // Сверка основного кандидата от ИИ с реальными кинобазами (TVMaze / iTunes / AniList)
+                let externalVerification = null;
+                if (aiReport.primaryCandidate && aiReport.primaryCandidate.titleOrig) {
+                    externalVerification = await verifyCandidateInDatabases(
+                        aiReport.primaryCandidate.titleRu,
+                        aiReport.primaryCandidate.titleOrig,
+                        aiReport.detectedMedium,
+                        aiReport.primaryCandidate.year
+                    );
+                }
+
+                // ШАГ 4: Итоговый контроль достоверности и защита от выдуманных ответов
+                setPipelineProgress(96, 'Шаг 4/4: Расчет итогового индекса достоверности...', 4);
+
+                const finalVerdict = synthesizeHonestVerdict({
+                    cleanDataUrl,
+                    aiReport,
+                    traceMatch,
+                    externalVerification
+                });
+
+                setPipelineProgress(100, 'Проверка завершена', 5);
+                renderVerificationResult(finalVerdict);
+
+                if (finalVerdict.status === 'verified' || finalVerdict.status === 'uncertain_candidate') {
+                    saveToHistory(finalVerdict);
+                }
+
+                document.getElementById('result-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+            } catch (err) {
+                console.error('Ошибка проверки кадра:', err);
+                showToast(`Ошибка анализа: ${err.message || 'проверьте подключение к сети'}`, 'error');
+            } finally {
+                searchBtn.disabled = false;
+                searchBtn.classList.remove('opacity-60', 'cursor-not-allowed');
+                scanLaser.classList.add('hidden');
+            }
+        }
+
+        /**
+         * Запрос к Gemini Vision API с жестким запретом на выдумывание названий
+         */
+        async function analyzeFrameWithStrictGemini(imageDataUrl, category, userHint, excludedTitles) {
+            const base64Data = imageDataUrl.split(',')[1];
+            const apiKey = ""; // Предоставляется средой выполнения
+
+            const categoryMap = {
+                all: 'Любой формат (фильм, сериал, мультфильм, аниме)',
+                movie: 'Игровой фильм или сериал',
+                cartoon: 'Мультфильм или мультсериал (западная 2D/3D анимация)',
+                anime: 'Японское аниме'
+            };
+
+            const exclusionClause = excludedTitles.length > 0
+                ? `\nВАЖНО! Пользователь уже отклонил следующие названия как НЕПРАВИЛЬНЫЕ (ни в коем случае не предлагай их снова): ${excludedTitles.join(', ')}.`
+                : '';
+
+            const hintClause = userHint
+                ? `\nПодсказка от пользователя: «${userHint}». Учитывай ее, но проверяй по картинке.`
+                : '';
+
+            const prompt = `Ты — строгий криминалист-киновед. Твоя главная задача — НИКОГДА не выдумывать и не угадывать названия фильмов, сериалов, мультфильмов или аниме, если кадр недостаточно узнаваем. Ложноположительный ответ (неправильное название) — критическая ошибка!
+
+Категория поиска: ${categoryMap[category] || categoryMap.all}.${hintClause}${exclusionClause}
+
+Выполни анализ строго по шагам:
+1. Опиши только объективные визуальные улики на изображении: тип графики (живые актеры, 3D-анимация, 2D-мультфильм, аниме, абстракция/фото), внешность и одежда персонажей, видимый текст/логотипы, освещение и окружение.
+2. Определи, является ли изображение реальным кадром из известного произведения или это любительское фото, арт, мем, размытый фрагмент без опознавательных признаков.
+3. Оцени свою реальную уверенность (0–100):
+   - 85–100: Ты точно узнаешь конкретного персонажа, актера, сцену или уникальный визуальный стиль конкретного тайтла.
+   - 60–84: Есть весомые признаки конкретного произведения, но возможна путаница между частями франшизы или похожими тайтлами.
+   - 0–59: Кадр слишком общий (пейзаж, спина персонажа, темнота, размытие, незнакомый кадр). В этом случае ОБЯЗАТЕЛЬНО выставь isIdentifiable = false и НЕ придумывай случайный популярный фильм!
+
+Верни строго валидный JSON по схеме.`;
+
+            const responseSchema = {
+                type: "OBJECT",
+                properties: {
+                    isIdentifiable: {
+                        type: "BOOLEAN",
+                        description: "true ТОЛЬКО если кадр действительно позволяет обоснованно назвать конкретное произведение (уверенность >= 60). false если кадр неясный или неизвестный."
+                    },
+                    detectedMedium: {
+                        type: "STRING",
+                        enum: ["movie", "series", "cartoon", "anime", "unknown"],
+                        description: "Определенный формат изображения"
+                    },
+                    confidence: {
+                        type: "NUMBER",
+                        description: "Честная оценка уверенности от 0 до 100"
+                    },
+                    visualEvidence: {
+                        type: "ARRAY",
+                        items: { type: "STRING" },
+                        description: "Список из 3-5 конкретных визуальных деталей, которые реально видны на картинке"
+                    },
+                    uncertaintyReason: {
+                        type: "STRING",
+                        description: "Если уверенность < 85 или isIdentifiable = false, объясни по-русски, почему кадр сложно определить однозначно"
+                    },
+                    primaryCandidate: {
+                        type: "OBJECT",
+                        nullable: true,
+                        properties: {
+                            titleRu: { type: "STRING", description: "Официальное название на русском языке" },
+                            titleOrig: { type: "STRING", description: "Оригинальное название (на английском / японском ромадзи)" },
+                            year: { type: "INTEGER", description: "Год выхода" },
+                            episodeOrScene: { type: "STRING", description: "Сезон/серия или описание конкретной сцены, если известно" },
+                            genres: { type: "ARRAY", items: { type: "STRING" } },
+                            synopsisRu: { type: "STRING", description: "Краткое описание сюжета на русском без спойлеров (2-3 предложения)" },
+                            evidenceFor: { type: "STRING", description: "Почему этот кадр соответствует именно этому тайтлу" }
+                        }
+                    },
+                    alternativeCandidates: {
+                        type: "ARRAY",
+                        items: {
+                            type: "OBJECT",
+                            properties: {
+                                titleRu: { type: "STRING" },
+                                titleOrig: { type: "STRING" },
+                                year: { type: "INTEGER" },
+                                confidence: { type: "NUMBER" },
+                                reason: { type: "STRING" }
+                            }
+                        }
+                    }
+                },
+                required: ["isIdentifiable", "detectedMedium", "confidence", "visualEvidence", "uncertaintyReason"]
+            };
+
+            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    contents: [{
+                        parts: [
+                            { text: prompt },
+                            { inlineData: { mimeType: 'image/jpeg', data: base64Data } }
+                        ]
+                    }],
+                    generationConfig: {
+                        temperature: 0.15, // Низкая температура для минимизации фантазии
+                        responseMimeType: "application/json",
+                        responseSchema
+                    }
+                })
+            });
+
+            if (!res.ok) {
+                throw new Error(`Ошибка сервиса распознавания (${res.status})`);
+            }
+
+            const data = await res.json();
+            const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (!rawText) {
+                throw new Error('Пустой ответ от модели анализа');
+            }
+
+            return JSON.parse(rawText);
+        }
+
+        /**
+         * Покадровый поиск по базе аниме trace.moe + обогащение через AniList
+         */
+        async function queryTraceMoeAndAniList(imageDataUrl) {
             const blob = await (await fetch(imageDataUrl)).blob();
             const formData = new FormData();
             formData.append('image', blob, 'frame.jpg');
 
-            const userAlreadyCropped = document.getElementById('optCropBars').checked;
-            const endpoint = userAlreadyCropped
-                ? 'https://api.trace.moe/search'
-                : 'https://api.trace.moe/search?cutBorders';
-
-            const controller = new AbortController();
-            const timeoutId = setTimeout(() => controller.abort(), 10000);
-
-            const response = await fetch(endpoint, {
+            const res = await fetch('https://api.trace.moe/search?cutBorders&anilistInfo', {
                 method: 'POST',
-                body: formData,
-                signal: controller.signal
+                body: formData
             });
-            clearTimeout(timeoutId);
 
-            if (!response.ok) {
-                throw new Error(`trace.moe HTTP ${response.status}`);
-            }
+            if (!res.ok) return null;
+            const json = await res.json();
+            const top = json?.result?.[0];
+            if (!top) return null;
 
-            const data = await response.json();
-            if (!data.result || data.result.length === 0) {
-                return null;
-            }
+            const similarity = +(top.similarity * 100).toFixed(1);
+            const anilist = top.anilist || {};
+            const titleOrig = anilist.title?.english || anilist.title?.romaji || anilist.title?.native || top.filename;
 
-            const topMatch = data.result[0];
-            const similarityPct = +(topMatch.similarity * 100).toFixed(1);
+            // Дополнительно запрашиваем постер, год и рейтинг в AniList GraphQL
+            let posterUrl = null;
+            let year = null;
+            let rating = null;
+            let genres = ['Аниме'];
 
-            let anilistMeta = null;
-            if (topMatch.anilist) {
-                anilistMeta = await fetchAniListMetadata(topMatch.anilist);
-            }
-
-            const titleOrig = anilistMeta?.title?.romaji || anilistMeta?.title?.native || topMatch.filename || 'Неизвестное аниме';
-            const titleRu = anilistMeta?.title?.english || anilistMeta?.title?.romaji || titleOrig;
-            const year = anilistMeta?.seasonYear || anilistMeta?.startDate?.year || '—';
-            const rating = anilistMeta?.averageScore ? (anilistMeta.averageScore / 10).toFixed(1) : '—';
-            const genres = anilistMeta?.genres?.slice(0, 4) || ['Аниме'];
-            const rawDesc = anilistMeta?.description
-                ? anilistMeta.description.replace(/<[^>]*>?/gm, '').slice(0, 320) + '...'
-                : 'Точный кадр найден в индексе покадрового поиска аниме trace.moe.';
-
-            // Обогащаем альтернативные совпадения через AniList при возможности
-            const alternatives = data.result.slice(1, 4).map(item => ({
-                titleRu: item.filename ? item.filename.replace(/\.[^/.]+$/, '') : `AniList #${item.anilist}`,
-                titleOrig: item.episode ? `Серия ${item.episode}` : 'Альтернативный кадр',
-                year: year,
-                type: 'Аниме',
-                timecode: formatSecondsToTimecode(item.from || 0),
-                similarity: +(item.similarity * 100).toFixed(1)
-            }));
-
-            return {
-                id: `tracemoe_${Date.now()}`,
-                category: 'anime',
-                categoryLabel: 'Аниме (trace.moe)',
-                titleRu: titleRu,
-                titleOrig: titleOrig,
-                year: year,
-                rating: rating,
-                genres: genres,
-                episodeInfo: topMatch.episode ? `Серия ${topMatch.episode}` : 'Фильм / OVA',
-                timecode: formatSecondsToTimecode(topMatch.from || 0),
-                similarity: similarityPct,
-                synopsis: rawDesc,
-                userUploadedUrl: imageDataUrl,
-                matchedFrameUrl: topMatch.image || imageDataUrl,
-                hasSeparateMatchedFrame: Boolean(topMatch.image),
-                posterUrl: anilistMeta?.coverImage?.large || topMatch.image || imageDataUrl,
-                alternatives: alternatives
-            };
-        }
-
-        /**
-         * ДВИЖОК 2: Мультимодальное распознавание кадра через Gemini Vision AI (gemini-3-flash-preview)
-         * + реальное подтягивание постеров и описаний из iTunes / TVMaze / AniList
-         */
-        async function searchViaGeminiVision(imageDataUrl, categoryHint) {
-            const base64Data = imageDataUrl.split(',')[1];
-            const mimeType = imageDataUrl.split(';')[0].split(':')[1] || 'image/jpeg';
-
-            const categoryInstruction = {
-                all: 'Определи, что изображено на кадре: художественный фильм, сериал, мультфильм, мультсериал или аниме.',
-                anime: 'Пользователь ищет аниме. Определи точное название аниме-сериала или полнометражного аниме.',
-                movie: 'Пользователь ищет художественный фильм или игровой сериал. Определи точное название.',
-                cartoon: 'Пользователь ищет мультфильм или мультсериал (Disney, Pixar, DreamWorks, советская/российская анимация или западный мультсериал).'
-            }[categoryHint] || '';
-
-            const prompt = `Ты — эксперт мирового кинематографа, сериалов, анимации и аниме с энциклопедической зрительной памятью.
-Внимательно изучи этот кадр (обрати внимание на лица актеров, рисовку, костюмы, локацию, цветовую палитру, субтитры или логотипы).
-${categoryInstruction}
-
-Если это абстрактная или синтетическая тестовая картинка (например, нарисованная комета, неоновый город или комикс-портал), честно укажи наиболее близкое по визуальному стилю известное произведение и отметь в описании, что это визуально похожая референс-сцена.
-Если это реальный скриншот из фильма, сериала, мультика или аниме — назови ТОЧНОЕ произведение, из которого взят этот кадр! Не выдумывай случайные фильмы, если не уверен — снизь confidence.
-
-Верни строго валидный JSON по заданной схеме.`;
-
-            const payload = {
-                contents: [
-                    {
-                        role: 'user',
-                        parts: [
-                            { text: prompt },
-                            {
-                                inlineData: {
-                                    mimeType: mimeType,
-                                    data: base64Data
-                                }
-                            }
-                        ]
-                    }
-                ],
-                generationConfig: {
-                    temperature: 0.2,
-                    responseMimeType: 'application/json',
-                    responseSchema: {
-                        type: 'OBJECT',
-                        properties: {
-                            titleRu: { type: 'STRING', description: 'Официальное название на русском языке' },
-                            titleOrig: { type: 'STRING', description: 'Оригинальное название (на английском или ромадзи)' },
-                            mediaType: { type: 'STRING', description: 'Тип: Фильм, Сериал, Мультфильм, Мультсериал или Аниме' },
-                            year: { type: 'INTEGER', description: 'Год выхода' },
-                            episodeOrMoment: { type: 'STRING', description: 'Сезон и серия (если сериал/аниме) или описание момента сцены' },
-                            estimatedTimecode: { type: 'STRING', description: 'Примерный таймкод или часть фильма (например, ~00:42:00 или Середина фильма)' },
-                            confidence: { type: 'NUMBER', description: 'Уверенность распознавания от 0 до 100' },
-                            genres: {
-                                type: 'ARRAY',
-                                items: { type: 'STRING' },
-                                description: '2-4 жанра на русском языке'
-                            },
-                            sceneAnalysis: { type: 'STRING', description: 'Краткий сюжет без спойлеров и объяснение, по каким деталям на кадре узнана эта сцена (2-3 предложения на русском)' },
-                            alternatives: {
-                                type: 'ARRAY',
-                                items: {
-                                    type: 'OBJECT',
-                                    properties: {
-                                        titleRu: { type: 'STRING' },
-                                        titleOrig: { type: 'STRING' },
-                                        year: { type: 'INTEGER' },
-                                        type: { type: 'STRING' },
-                                        similarity: { type: 'NUMBER' }
-                                    },
-                                    required: ['titleRu', 'titleOrig', 'year', 'type', 'similarity']
-                                },
-                                description: 'До 3 похожих произведений, если есть альтернативные кандидаты'
-                            }
-                        },
-                        required: ['titleRu', 'titleOrig', 'mediaType', 'year', 'episodeOrMoment', 'estimatedTimecode', 'confidence', 'genres', 'sceneAnalysis', 'alternatives']
-                    }
-                }
-            };
-
-            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
-
-            // Запрос с экспоненциальной задержкой при временных сбоях
-            let response = null;
-            for (let attempt = 0; attempt < 3; attempt++) {
-                response = await fetch(apiUrl, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payload)
-                });
-                if (response.ok) break;
-                await sleep(1000 * Math.pow(2, attempt));
-            }
-
-            if (!response || !response.ok) {
-                throw new Error(`Gemini API HTTP ${response ? response.status : 'network error'}`);
-            }
-
-            const result = await response.json();
-            const rawJsonText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
-            if (!rawJsonText) {
-                throw new Error('Пустой ответ от Gemini Vision');
-            }
-
-            const parsed = JSON.parse(rawJsonText);
-
-            // Подтягиваем реальный постер и рейтинг из открытых баз (AniList / iTunes / TVMaze)
-            const externalMeta = await fetchMediaPosterAndRating(parsed.titleOrig || parsed.titleRu, parsed.mediaType);
-
-            return {
-                id: `gemini_${Date.now()}`,
-                category: mapMediaTypeToCategory(parsed.mediaType),
-                categoryLabel: `${parsed.mediaType} (Gemini Vision AI)`,
-                titleRu: parsed.titleRu,
-                titleOrig: parsed.titleOrig,
-                year: parsed.year || externalMeta?.year || '—',
-                rating: externalMeta?.rating || '—',
-                genres: parsed.genres?.length ? parsed.genres : ['Кино'],
-                episodeInfo: parsed.episodeOrMoment || parsed.mediaType,
-                timecode: parsed.estimatedTimecode || '—',
-                similarity: Math.min(99.5, Math.max(10, +(parsed.confidence || 75).toFixed(1))),
-                synopsis: parsed.sceneAnalysis,
-                userUploadedUrl: imageDataUrl,
-                matchedFrameUrl: imageDataUrl,
-                hasSeparateMatchedFrame: false,
-                posterUrl: externalMeta?.posterUrl || imageDataUrl,
-                alternatives: (parsed.alternatives || []).slice(0, 3).map(alt => ({
-                    titleRu: alt.titleRu,
-                    titleOrig: alt.titleOrig,
-                    year: alt.year || '—',
-                    type: alt.type || parsed.mediaType,
-                    timecode: 'Альтернатива',
-                    similarity: +(alt.similarity || 50).toFixed(1)
-                }))
-            };
-        }
-
-        /**
-         * Получает реальный постер и метаданные из AniList, TVMaze или iTunes Search API (без API-ключей)
-         */
-        async function fetchMediaPosterAndRating(queryTitle, mediaType) {
-            if (!queryTitle) return null;
-            const lowerType = (mediaType || '').toLowerCase();
-
-            // 1. Для аниме пробуем AniList Search
-            if (lowerType.includes('аниме') || lowerType.includes('anime')) {
+            if (anilist.id) {
                 try {
-                    const query = `
-                        query ($search: String) {
-                            Media(search: $search, type: ANIME) {
-                                seasonYear
-                                averageScore
-                                coverImage { large }
-                            }
-                        }
-                    `;
-                    const res = await fetch('https://graphql.anilist.co', {
+                    const gqlRes = await fetch('https://graphql.anilist.co', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ query, variables: { search: queryTitle } })
+                        body: JSON.stringify({
+                            query: `query ($id: Int) {
+                                Media(id: $id, type: ANIME) {
+                                    seasonYear
+                                    averageScore
+                                    genres
+                                    coverImage { large }
+                                }
+                            }`,
+                            variables: { id: anilist.id }
+                        })
                     });
-                    const json = await res.json();
-                    const media = json?.data?.Media;
-                    if (media?.coverImage?.large) {
-                        return {
-                            posterUrl: media.coverImage.large,
-                            rating: media.averageScore ? (media.averageScore / 10).toFixed(1) : null,
-                            year: media.seasonYear
-                        };
+                    const gqlJson = await gqlRes.json();
+                    const media = gqlJson?.data?.Media;
+                    if (media) {
+                        posterUrl = media.coverImage?.large || null;
+                        year = media.seasonYear || null;
+                        rating = media.averageScore ? (media.averageScore / 10).toFixed(1) : null;
+                        if (media.genres?.length) genres = media.genres.slice(0, 4);
                     }
-                } catch { /* ignore */ }
+                } catch { /* игнорируем ошибку доп. метаданных */ }
             }
 
-            // 2. Для сериалов / мультсериалов пробуем TVMaze API
-            if (lowerType.includes('сериал') || lowerType.includes('series')) {
-                try {
-                    const res = await fetch(`https://api.tvmaze.com/singlesearch/shows?q=${encodeURIComponent(queryTitle)}`);
-                    if (res.ok) {
-                        const show = await res.json();
-                        if (show?.image?.original || show?.image?.medium) {
+            const formatTime = (sec) => {
+                if (typeof sec !== 'number') return '—';
+                const m = Math.floor(sec / 60);
+                const s = Math.floor(sec % 60);
+                return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+            };
+
+            return {
+                source: 'trace.moe',
+                similarity,
+                titleOrig,
+                titleRomaji: anilist.title?.romaji || titleOrig,
+                episode: top.episode ? `Серия ${top.episode}` : 'Полнометражное / OVA',
+                timecode: `${formatTime(top.from)} – ${formatTime(top.to)}`,
+                matchedFrameUrl: top.image || null,
+                posterUrl,
+                year,
+                rating,
+                genres
+            };
+        }
+
+        /**
+         * Проверка существования кандидата от ИИ во внешних базах (TVMaze, iTunes, AniList)
+         */
+        async function verifyCandidateInDatabases(titleRu, titleOrig, medium, expectedYear) {
+            const queries = [titleOrig, titleRu].filter(Boolean);
+            if (!queries.length) return { verified: false };
+
+            // 1. Проверка для аниме через AniList
+            if (medium === 'anime') {
+                for (const q of queries) {
+                    try {
+                        const res = await fetch('https://graphql.anilist.co', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                query: `query ($search: String) {
+                                    Media(search: $search, type: ANIME) {
+                                        title { romaji english }
+                                        seasonYear
+                                        averageScore
+                                        coverImage { large }
+                                    }
+                                }`,
+                                variables: { search: q }
+                            })
+                        });
+                        const json = await res.json();
+                        const media = json?.data?.Media;
+                        if (media) {
                             return {
-                                posterUrl: show.image.original || show.image.medium,
-                                rating: show.rating?.average ? String(show.rating.average) : null,
-                                year: show.premiered ? parseInt(show.premiered.slice(0, 4), 10) : null
+                                verified: true,
+                                database: 'AniList',
+                                matchedTitle: media.title?.english || media.title?.romaji,
+                                year: media.seasonYear || expectedYear,
+                                rating: media.averageScore ? (media.averageScore / 10).toFixed(1) : null,
+                                posterUrl: media.coverImage?.large || null
+                            };
+                        }
+                    } catch { /* continue */ }
+                }
+            }
+
+            // 2. Проверка для сериалов через TVMaze
+            if (medium === 'series' || medium === 'cartoon') {
+                for (const q of queries) {
+                    try {
+                        const res = await fetch(`https://api.tvmaze.com/singlesearch/shows?q=${encodeURIComponent(q)}`);
+                        if (res.ok) {
+                            const show = await res.json();
+                            if (show?.name) {
+                                return {
+                                    verified: true,
+                                    database: 'TVMaze',
+                                    matchedTitle: show.name,
+                                    year: show.premiered ? parseInt(show.premiered.slice(0, 4), 10) : expectedYear,
+                                    rating: show.rating?.average ? String(show.rating.average) : null,
+                                    posterUrl: show.image?.original || show.image?.medium || null
+                                };
+                            }
+                        }
+                    } catch { /* continue */ }
+                }
+            }
+
+            // 3. Проверка для фильмов и мультфильмов через iTunes Search API
+            for (const q of queries) {
+                try {
+                    const res = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(q)}&country=RU&lang=ru_ru&media=movie&limit=3`);
+                    if (res.ok) {
+                        const json = await res.json();
+                        const items = json?.results || [];
+                        if (items.length > 0) {
+                            // Ищем наиболее близкое по году совпадение, если год известен
+                            const best = items.find(it => {
+                                if (!expectedYear || !it.releaseDate) return true;
+                                const relYear = parseInt(it.releaseDate.slice(0, 4), 10);
+                                return Math.abs(relYear - expectedYear) <= 2;
+                            }) || items[0];
+
+                            return {
+                                verified: true,
+                                database: 'iTunes Movie DB',
+                                matchedTitle: best.trackName,
+                                year: best.releaseDate ? parseInt(best.releaseDate.slice(0, 4), 10) : expectedYear,
+                                rating: null,
+                                posterUrl: best.artworkUrl100 ? best.artworkUrl100.replace('100x100bb', '600x600bb') : null
                             };
                         }
                     }
-                } catch { /* ignore */ }
+                } catch { /* continue */ }
             }
 
-            // 3. Для фильмов, мультфильмов и любых тайтлов пробуем iTunes Search API (отдает HD постеры 600x600)
-            try {
-                const res = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(queryTitle)}&media=movie&limit=1`);
-                if (res.ok) {
-                    const data = await res.json();
-                    const item = data?.results?.[0];
-                    if (item?.artworkUrl100) {
-                        return {
-                            posterUrl: item.artworkUrl100.replace('100x100bb', '600x600bb'),
-                            rating: null,
-                            year: item.releaseDate ? parseInt(item.releaseDate.slice(0, 4), 10) : null
-                        };
-                    }
-                }
-            } catch { /* ignore */ }
-
-            return null;
+            return { verified: false };
         }
 
-        async function fetchAniListMetadata(anilistId) {
-            try {
-                const query = `
-                    query ($id: Int) {
-                        Media(id: $id, type: ANIME) {
-                            title { romaji english native }
-                            seasonYear
-                            startDate { year }
-                            averageScore
-                            genres
-                            description(asHtml: false)
-                            coverImage { large }
-                        }
-                    }
-                `;
-                const res = await fetch('https://graphql.anilist.co', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-                    body: JSON.stringify({ query, variables: { id: anilistId } })
-                });
-                if (!res.ok) return null;
-                const json = await res.json();
-                return json?.data?.Media || null;
-            } catch {
-                return null;
+        /**
+         * Объединение результатов ИИ и внешних баз с жесткой фильтрацией недостоверных ответов
+         */
+        function synthesizeHonestVerdict({ cleanDataUrl, aiReport, traceMatch, externalVerification }) {
+            // Случай 1: Точное покадровое совпадение в базе аниме trace.moe (>= 87%)
+            if (traceMatch && traceMatch.similarity >= 87) {
+                const aiTitleRu = aiReport.primaryCandidate?.titleRu;
+                return {
+                    status: 'verified',
+                    confidence: traceMatch.similarity,
+                    engineLabel: 'Покадровый отпечаток trace.moe + AniList',
+                    titleRu: aiTitleRu || traceMatch.titleOrig,
+                    titleOrig: traceMatch.titleOrig,
+                    year: traceMatch.year || aiReport.primaryCandidate?.year || '—',
+                    rating: traceMatch.rating || '—',
+                    mediumLabel: 'Аниме',
+                    episodeInfo: traceMatch.episode,
+                    timecode: traceMatch.timecode,
+                    genres: traceMatch.genres,
+                    synopsis: aiReport.primaryCandidate?.synopsisRu || 'Точное покадровое совпадение подтверждено по индексу аниме-сцен trace.moe.',
+                    visualEvidence: aiReport.visualEvidence || [],
+                    uncertaintyReason: '',
+                    userFrameUrl: cleanDataUrl,
+                    matchedFrameUrl: traceMatch.matchedFrameUrl,
+                    posterUrl: traceMatch.posterUrl || traceMatch.matchedFrameUrl || cleanDataUrl,
+                    dbVerified: true,
+                    dbName: 'trace.moe & AniList',
+                    alternatives: aiReport.alternativeCandidates || []
+                };
             }
-        }
 
-        function mapMediaTypeToCategory(mediaType = '') {
-            const t = mediaType.toLowerCase();
-            if (t.includes('аниме')) return 'anime';
-            if (t.includes('мульт')) return 'cartoon';
-            return 'movie';
-        }
+            // Случай 2: ИИ честно сообщил, что кадр невозможно определить надежно (< 60% или isIdentifiable = false)
+            if (!aiReport.isIdentifiable || !aiReport.primaryCandidate || aiReport.confidence < 60) {
+                return {
+                    status: 'unidentified',
+                    confidence: Math.round(aiReport.confidence || 25),
+                    engineLabel: 'Контроль достоверности отклонил угадывание',
+                    visualEvidence: aiReport.visualEvidence || ['Изображение не содержит достаточно уникальных деталей'],
+                    uncertaintyReason: aiReport.uncertaintyReason || 'Кадр слишком темный, обрезанный или не содержит узнаваемых персонажей и логотипов. Система не стала выдумывать случайное название.',
+                    userFrameUrl: cleanDataUrl,
+                    alternatives: aiReport.alternativeCandidates || []
+                };
+            }
 
-        // =========================================================================
-        // 5. ОТРИСОВКА КАРТОЧКИ РЕЗУЛЬТАТА И СРАВНЕНИЯ КАДРОВ
-        // =========================================================================
-        function renderSearchResult(result, sourceType) {
-            const resultsSection = document.getElementById('resultsSection');
-            const mainCard = document.getElementById('mainResultCard');
-            const sourceBadge = document.getElementById('searchSourceBadge');
-            const lowConfidenceBanner = document.getElementById('lowConfidenceBanner');
-            const alternativesWrapper = document.getElementById('alternativesWrapper');
-            const alternativesGrid = document.getElementById('alternativesGrid');
-
-            // Показываем предупреждение, если уверенность ниже 85%
-            const isLowConfidence = Number(result.similarity) < 85;
-            lowConfidenceBanner.classList.toggle('hidden', !isLowConfidence);
-
-            if (sourceType === 'trace_moe') {
-                sourceBadge.textContent = '⚡ Найдено по точному кадру (trace.moe)';
-                sourceBadge.className = 'text-xs font-mono px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
-            } else if (sourceType === 'gemini_vision') {
-                sourceBadge.textContent = '🧠 Распознано нейросетью Gemini Vision AI';
-                sourceBadge.className = 'text-xs font-mono px-3 py-1 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30';
+            // Случай 3: Кандидат найден, проверяем подтверждение во внешней базе
+            let adjustedConfidence = Math.round(aiReport.confidence);
+            if (externalVerification?.verified) {
+                adjustedConfidence = Math.min(98, adjustedConfidence + 4);
             } else {
-                sourceBadge.textContent = '🕘 Из истории поисков';
-                sourceBadge.className = 'text-xs font-mono px-3 py-1 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30';
+                // Если название не подтвердилось ни в одной внешней базе — снижаем уверенность
+                adjustedConfidence = Math.max(45, adjustedConfidence - 15);
             }
 
-            const safeTitleForCopy = result.titleRu.replace(/'/g, "\\'").replace(/"/g, '&quot;');
-            const confidenceColor = result.similarity >= 85 ? 'bg-emerald-500 text-cinema-950' : 'bg-amber-400 text-cinema-950';
+            if (adjustedConfidence < 60) {
+                return {
+                    status: 'unidentified',
+                    confidence: adjustedConfidence,
+                    engineLabel: 'Не прошло проверку по внешним базам',
+                    visualEvidence: aiReport.visualEvidence || [],
+                    uncertaintyReason: `Предположительный вариант («${aiReport.primaryCandidate.titleRu}») не удалось надежно подтвердить во внешних базах кино. ${aiReport.uncertaintyReason || ''}`,
+                    userFrameUrl: cleanDataUrl,
+                    alternatives: aiReport.alternativeCandidates || []
+                };
+            }
 
-            // Блок визуального сравнения: загруженный кадр vs найденный кадр из базы (если trace.moe вернул превью)
-            const frameVisualBlock = result.hasSeparateMatchedFrame ? `
-                <div class="space-y-2.5">
-                    <div class="grid grid-cols-2 gap-2.5">
-                        <div class="relative rounded-xl overflow-hidden border border-white/15 aspect-video bg-black">
-                            <img src="${result.userUploadedUrl || result.matchedFrameUrl}" alt="Ваш кадр" class="w-full h-full object-cover">
-                            <span class="absolute bottom-1.5 left-1.5 px-2 py-0.5 rounded bg-black/75 text-[10px] font-medium text-slate-200 border border-white/10">
-                                Ваш кадр
-                            </span>
-                        </div>
-                        <div class="relative rounded-xl overflow-hidden border border-cyan-400/40 aspect-video bg-black">
-                            <img src="${result.matchedFrameUrl}" alt="Кадр из базы" class="w-full h-full object-cover">
-                            <span class="absolute bottom-1.5 left-1.5 px-2 py-0.5 rounded bg-cyan-950/90 text-[10px] font-medium text-cyan-300 border border-cyan-500/30">
-                                Кадр из базы
-                            </span>
-                        </div>
-                    </div>
-                    <div class="flex items-center justify-between text-xs px-1">
-                        <span class="font-mono px-2.5 py-0.5 rounded-md font-bold ${confidenceColor}">
-                            Точность: ${result.similarity}%
-                        </span>
-                        <span class="font-mono text-cyan-300">
-                            ⏱ ${result.timecode}
-                        </span>
-                    </div>
-                </div>
-            ` : `
-                <div class="relative rounded-2xl overflow-hidden border border-white/15 aspect-video bg-black shadow-lg">
-                    <img src="${result.matchedFrameUrl}" alt="Анализируемый кадр" class="w-full h-full object-cover">
-                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
-                    <div class="absolute top-3 right-3 px-2.5 py-1 rounded-lg font-mono font-bold text-xs shadow-lg ${confidenceColor}">
-                        Уверенность ИИ: ${result.similarity}%
-                    </div>
-                    <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between text-xs text-white">
-                        <span class="font-medium text-slate-200">Проанализированный кадр</span>
-                        <span class="font-mono px-2 py-0.5 rounded bg-black/70 border border-white/15 text-cyan-300">
-                            ⏱ ${result.timecode}
-                        </span>
-                    </div>
-                </div>
-            `;
+            const mediumNames = {
+                movie: 'Фильм',
+                series: 'Сериал',
+                cartoon: 'Мультфильм',
+                anime: 'Аниме',
+                unknown: 'Видео'
+            };
 
-            mainCard.innerHTML = `
-                <div class="grid grid-cols-1 lg:grid-cols-12">
-                    <!-- Левая колонка: Сравнение кадра и постер -->
-                    <div class="lg:col-span-5 bg-cinema-950/80 p-5 sm:p-6 flex flex-col justify-between gap-4 border-b lg:border-b-0 lg:border-r border-white/10">
-                        ${frameVisualBlock}
+            const cand = aiReport.primaryCandidate;
+            const status = adjustedConfidence >= 82 ? 'verified' : 'uncertain_candidate';
 
-                        <!-- Мини-инфо блок с постером и рейтингом -->
-                        <div class="flex items-center gap-4 bg-white/5 p-3.5 rounded-2xl border border-white/10">
-                            <img src="${result.posterUrl}" onerror="this.src='${result.matchedFrameUrl}'" alt="Постер" class="w-16 h-24 rounded-xl object-cover border border-white/15 flex-shrink-0 bg-cinema-900">
-                            <div class="space-y-1.5 min-w-0">
-                                <div class="flex items-center gap-2 flex-wrap">
-                                    <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-purple-500/25 text-purple-200 border border-purple-400/30">
-                                        ${result.categoryLabel}
-                                    </span>
-                                    <span class="text-xs font-mono text-slate-400">${result.year} г.</span>
-                                </div>
-                                ${result.rating && result.rating !== '—' ? `
-                                <div class="flex items-center gap-1.5 text-amber-400 font-bold text-sm">
-                                    <svg class="w-4 h-4 fill-current" viewBox="0 0 20 20">
-                                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-                                    </svg>
-                                    <span>${result.rating} / 10</span>
-                                </div>
-                                ` : ''}
-                                <div class="text-xs text-slate-300 font-medium line-clamp-2">
-                                    ${result.episodeInfo}
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+            return {
+                status,
+                confidence: adjustedConfidence,
+                engineLabel: externalVerification?.verified
+                    ? `Gemini Vision + подтверждено в ${externalVerification.database}`
+                    : 'Gemini Vision AI (требует визуальной сверки)',
+                titleRu: cand.titleRu || cand.titleOrig,
+                titleOrig: cand.titleOrig || cand.titleRu,
+                year: externalVerification?.year || cand.year || '—',
+                rating: externalVerification?.rating || '—',
+                mediumLabel: mediumNames[aiReport.detectedMedium] || 'Кино',
+                episodeInfo: cand.episodeOrScene || 'Основной сюжет',
+                timecode: traceMatch?.timecode || '—',
+                genres: cand.genres?.length ? cand.genres : ['Кино'],
+                synopsis: cand.synopsisRu || cand.evidenceFor || 'Описание получено по анализу сцены.',
+                evidenceFor: cand.evidenceFor || '',
+                visualEvidence: aiReport.visualEvidence || [],
+                uncertaintyReason: status === 'uncertain_candidate'
+                    ? (aiReport.uncertaintyReason || 'Сходство среднее: сверьте описание сцены и визуальные улики перед использованием.')
+                    : '',
+                userFrameUrl: cleanDataUrl,
+                matchedFrameUrl: traceMatch && traceMatch.similarity >= 70 ? traceMatch.matchedFrameUrl : null,
+                posterUrl: externalVerification?.posterUrl || cleanDataUrl,
+                dbVerified: Boolean(externalVerification?.verified),
+                dbName: externalVerification?.database || 'Не найдено во внешней БД',
+                alternatives: aiReport.alternativeCandidates || []
+            };
+        }
 
-                    <!-- Правая колонка: Названия, таймкод, сюжет, действия -->
-                    <div class="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-between space-y-6">
-                        <div class="space-y-4">
-                            <div>
-                                <h3 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-                                    ${result.titleRu}
-                                </h3>
-                                <p class="text-sm text-slate-400 font-medium mt-1">
-                                    ${result.titleOrig}
-                                </p>
-                            </div>
+        /**
+         * Отрисовка карточки результата или честного отчета о неопределенности
+         */
+        function renderVerificationResult(verdict) {
+            const section = document.getElementById('result-section');
+            section.classList.remove('hidden');
 
-                            <!-- Жанры -->
-                            <div class="flex flex-wrap gap-2">
-                                ${result.genres.map(g => `
-                                    <span class="px-3 py-1 rounded-full text-xs font-medium bg-white/5 text-slate-300 border border-white/10">
-                                        ${g}
-                                    </span>
-                                `).join('')}
-                            </div>
+            // Ссылки для ручной перепроверки при необходимости
+            const yandexSearchUrl = `https://yandex.ru/images/search?rpt=imageview`;
+            const googleLensUrl = `https://lens.google.com/`;
 
-                            <!-- Плашка точного момента -->
-                            <div class="p-4 rounded-2xl bg-gradient-to-r from-purple-500/15 via-cyan-500/10 to-transparent border border-cyan-500/25 flex flex-wrap items-center justify-between gap-3">
-                                <div class="flex items-center gap-3">
-                                    <div class="w-10 h-10 rounded-xl bg-cyan-500/20 text-cyan-300 flex items-center justify-center flex-shrink-0">
-                                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                        </svg>
-                                    </div>
-                                    <div>
-                                        <div class="text-xs text-slate-400">Эпизод и момент в видео:</div>
-                                        <div class="text-sm sm:text-base font-bold text-white">
-                                            ${result.episodeInfo} — <span class="font-mono text-cyan-300">${result.timecode}</span>
-                                        </div>
-                                    </div>
+            // ЭКРАН 1: Кадр не удалось определить надежно (честный отказ вместо галлюцинации)
+            if (verdict.status === 'unidentified') {
+                section.innerHTML = `
+                    <div class="glass-card rounded-3xl p-6 sm:p-8 border border-amber-500/40 space-y-6">
+                        <div class="flex flex-col md:flex-row gap-6 items-start">
+                            <div class="w-full md:w-64 shrink-0 rounded-2xl overflow-hidden border border-white/10 bg-cinema-950">
+                                <img src="${verdict.userFrameUrl}" alt="Проверяемый кадр" class="w-full h-44 object-contain bg-black">
+                                <div class="px-3 py-2 text-[11px] font-mono text-slate-400 border-t border-white/10 flex justify-between">
+                                    <span>Уверенность:</span>
+                                    <span class="text-amber-400 font-bold">${verdict.confidence}% (ниже порога 60%)</span>
                                 </div>
                             </div>
 
-                            <!-- Описание и анализ сцены -->
-                            <div class="space-y-1.5">
-                                <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-400">О произведении и сцене:</h4>
+                            <div class="flex-1 space-y-4">
+                                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-semibold">
+                                    ⚠️ Не удалось точно определить название
+                                </div>
+                                <h2 class="text-xl sm:text-2xl font-extrabold text-white">
+                                    Система не стала угадывать наугад, чтобы не выдать ошибку
+                                </h2>
                                 <p class="text-sm text-slate-300 leading-relaxed">
-                                    ${result.synopsis}
+                                    ${escapeHtml(verdict.uncertaintyReason)}
                                 </p>
-                            </div>
-                        </div>
 
-                        <!-- Кнопки действий + перекрестная проверка -->
-                        <div class="pt-4 border-t border-white/10 space-y-3">
-                            <div class="flex flex-wrap items-center gap-3">
-                                <button type="button" onclick="copyTitleToClipboard('${safeTitleForCopy}')" class="flex-1 sm:flex-initial px-5 py-3 rounded-xl neon-btn text-white font-semibold text-sm flex items-center justify-center gap-2 cursor-pointer">
-                                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
-                                    </svg>
-                                    <span>Скопировать название</span>
-                                </button>
-
-                                <button type="button" onclick="resetPreview(); window.scrollTo({ top: 0, behavior: 'smooth' });" class="px-4 py-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-sm font-medium text-slate-200 transition-colors cursor-pointer">
-                                    Искать другой кадр
-                                </button>
-                            </div>
-
-                            <!-- Кнопки перекрестной проверки в поисковиках -->
-                            <div class="flex flex-wrap items-center gap-2 pt-1 text-xs text-slate-400">
-                                <span>Перепроверить название:</span>
-                                <a href="https://www.kinopoisk.ru/index.php?kp_query=${encodeURIComponent(result.titleRu)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 transition-colors">
-                                    Кинопоиск ↗
-                                </a>
-                                <a href="https://www.google.com/search?q=${encodeURIComponent(result.titleRu + ' ' + result.year + ' смотреть')}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 transition-colors">
-                                    Google ↗
-                                </a>
-                                <a href="https://yandex.ru/images/" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 transition-colors">
-                                    Яндекс Картинки ↗
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            `;
-
-            // Отрисовка похожих вариантов
-            if (result.alternatives && result.alternatives.length > 0) {
-                alternativesWrapper.classList.remove('hidden');
-                alternativesGrid.innerHTML = result.alternatives.map(alt => {
-                    const altSafe = alt.titleRu.replace(/'/g, "\\'").replace(/"/g, '&quot;');
-                    return `
-                        <div class="glass-card rounded-2xl p-4 flex flex-col justify-between gap-3">
-                            <div class="space-y-1">
-                                <div class="flex items-center justify-between gap-2">
-                                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-white/10 text-slate-300">${alt.type} • ${alt.year}</span>
-                                    <span class="text-xs font-mono text-cyan-400 font-bold">${alt.similarity}%</span>
+                                <div class="rounded-2xl bg-cinema-950/80 border border-white/10 p-4 space-y-2">
+                                    <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">Что нейросеть реально увидела в кадре:</div>
+                                    <ul class="space-y-1.5 text-xs sm:text-sm text-slate-200">
+                                        ${verdict.visualEvidence.map(ev => `<li class="flex items-start gap-2"><span class="text-sky-400 mt-0.5">•</span><span>${escapeHtml(ev)}</span></li>`).join('')}
+                                    </ul>
                                 </div>
-                                <h4 class="text-sm font-bold text-white line-clamp-1 pt-1" title="${alt.titleRu}">${alt.titleRu}</h4>
-                                <p class="text-xs text-slate-400 line-clamp-1">${alt.titleOrig}</p>
-                            </div>
-                            <div class="flex items-center justify-between pt-2 border-t border-white/10 text-xs">
-                                <span class="font-mono text-slate-400">⏱ ${alt.timecode}</span>
-                                <button type="button" onclick="copyTitleToClipboard('${altSafe}')" class="text-purple-300 hover:text-cyan-300 font-medium transition-colors cursor-pointer">
-                                    Копировать
-                                </button>
+
+                                <div class="pt-2 flex flex-wrap gap-2.5">
+                                    <button type="button" id="enable-crop-help-btn" class="px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-xs sm:text-sm transition">
+                                        ✂️ Выделить лицо/персонажа вручную и повторить
+                                    </button>
+                                    <a href="${yandexSearchUrl}" target="_blank" rel="noopener" class="px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-slate-200 text-xs sm:text-sm font-medium transition">
+                                        Открыть Яндекс Картинки ↗
+                                    </a>
+                                    <a href="${googleLensUrl}" target="_blank" rel="noopener" class="px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-slate-200 text-xs sm:text-sm font-medium transition">
+                                        Открыть Google Объектив ↗
+                                    </a>
+                                </div>
                             </div>
                         </div>
-                    `;
-                }).join('');
-            } else {
-                alternativesWrapper.classList.add('hidden');
+                    </div>
+                `;
+
+                document.getElementById('enable-crop-help-btn')?.addEventListener('click', () => {
+                    STATE.cropEnabled = true;
+                    updateToolBadges();
+                    updateCropBoxDOM();
+                    document.getElementById('editor-panel').scrollIntoView({ behavior: 'smooth' });
+                    showToast('Выделите синей рамкой персонажа или важный объект и нажмите поиск', 'info');
+                });
+                return;
             }
 
-            resultsSection.classList.remove('hidden');
-            resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
+            // ЭКРАН 2: Подтвержденный результат или кандидат с высокой/средней уверенностью
+            const isHighConf = verdict.status === 'verified';
+            const badgeStyle = isHighConf
+                ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
+                : 'bg-amber-500/15 border-amber-500/40 text-amber-300';
+            const badgeText = isHighConf
+                ? `✅ Подтверждено • Точность ${verdict.confidence}%`
+                : `🔍 Вероятное совпадение (${verdict.confidence}%) • Проверьте улики`;
 
-        /**
-         * Честный экран при невозможности распознать кадр (без выдуманных фильмов)
-         */
-        function renderUnrecognizedState(imageUrl) {
-            const resultsSection = document.getElementById('resultsSection');
-            const mainCard = document.getElementById('mainResultCard');
-            const sourceBadge = document.getElementById('searchSourceBadge');
-            const lowConfidenceBanner = document.getElementById('lowConfidenceBanner');
-            const alternativesWrapper = document.getElementById('alternativesWrapper');
+            section.innerHTML = `
+                <div class="glass-card rounded-3xl p-6 sm:p-8 border ${isHighConf ? 'border-emerald-500/35' : 'border-amber-500/35'} space-y-6">
 
-            lowConfidenceBanner.classList.add('hidden');
-            alternativesWrapper.classList.add('hidden');
+                    <!-- Верхняя панель статуса и кнопки исключения ошибки -->
+                    <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-white/10">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="px-3 py-1 rounded-full border text-xs font-semibold ${badgeStyle}">
+                                ${badgeText}
+                            </span>
+                            <span class="text-xs font-mono text-slate-400 bg-white/5 px-2.5 py-1 rounded-lg">
+                                ${escapeHtml(verdict.engineLabel)}
+                            </span>
+                        </div>
 
-            sourceBadge.textContent = 'Совпадений не найдено';
-            sourceBadge.className = 'text-xs font-mono px-3 py-1 rounded-full bg-red-500/15 text-red-300 border border-red-500/30';
+                        <button type="button" id="reject-and-reverify-btn" class="px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-rose-200 text-xs font-semibold transition flex items-center gap-1.5">
+                            <span>Не то название? Исключить и перепроверить</span>
+                        </button>
+                    </div>
 
-            mainCard.innerHTML = `
-                <div class="p-6 sm:p-8 flex flex-col md:flex-row items-center gap-6">
-                    <img src="${imageUrl}" alt="Нераспознанный кадр" class="w-full md:w-64 aspect-video object-cover rounded-2xl border border-white/15">
-                    <div class="space-y-3 flex-1">
-                        <h3 class="text-xl font-bold text-white">Точный первоисточник не найден</h3>
-                        <p class="text-sm text-slate-300 leading-relaxed">
-                            Ни одна из баз не смогла с высокой уверенностью определить это произведение. Попробуйте включить опцию <strong>«Убрать черные полосы»</strong> или <strong>«Отзеркалить кадр»</strong>, либо воспользуйтесь прямым поиском по картинке:
-                        </p>
-                        <div class="flex flex-wrap gap-2.5 pt-2">
-                            <a href="https://lens.google.com/" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white text-xs font-semibold border border-white/15 transition-colors">
-                                Открыть Google Объектив ↗
-                            </a>
-                            <a href="https://yandex.ru/images/" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white text-xs font-semibold border border-white/15 transition-colors">
-                                Открыть Яндекс Картинки ↗
-                            </a>
-                            <a href="https://saucenao.com/" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white text-xs font-semibold border border-white/15 transition-colors">
-                                Открыть SauceNAO ↗
-                            </a>
+                    ${verdict.uncertaintyReason ? `
+                        <div class="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-xs sm:text-sm text-amber-200">
+                            ⚠️ <strong>Обратите внимание:</strong> ${escapeHtml(verdict.uncertaintyReason)}
+                        </div>
+                    ` : ''}
+
+                    <!-- Основная карточка тайтла -->
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+                        <!-- Постер и сравнение кадров -->
+                        <div class="lg:col-span-4 space-y-3">
+                            <div class="rounded-2xl overflow-hidden border border-white/15 bg-cinema-950 shadow-xl">
+                                <img src="${verdict.posterUrl}" alt="${escapeHtml(verdict.titleRu)}" class="w-full h-72 sm:h-80 object-cover bg-cinema-900" onerror="this.src='${verdict.userFrameUrl}'">
+                            </div>
+
+                            <!-- Визуальное сравнение кадров (если есть эталонный кадр из trace.moe) -->
+                            ${verdict.matchedFrameUrl ? `
+                                <div class="rounded-2xl bg-cinema-950/90 border border-white/10 p-3 space-y-2">
+                                    <div class="text-[11px] font-mono text-slate-400 text-center">Сравнение: Ваш кадр vs База</div>
+                                    <div class="grid grid-cols-2 gap-2">
+                                        <img src="${verdict.userFrameUrl}" alt="Ваш кадр" class="w-full h-20 object-cover rounded-lg border border-white/10">
+                                        <img src="${verdict.matchedFrameUrl}" alt="Кадр из базы" class="w-full h-20 object-cover rounded-lg border border-emerald-500/40">
+                                    </div>
+                                </div>
+                            ` : ''}
+                        </div>
+
+                        <!-- Информация о фильме / сериале / аниме -->
+                        <div class="lg:col-span-8 space-y-5">
+                            <div class="space-y-2">
+                                <div class="flex flex-wrap items-center gap-2 text-xs">
+                                    <span class="px-2.5 py-1 rounded-lg bg-violet-500/20 text-violet-300 font-semibold">${escapeHtml(verdict.mediumLabel)}</span>
+                                    <span class="px-2.5 py-1 rounded-lg bg-white/5 text-slate-300 font-mono">Год: ${escapeHtml(String(verdict.year))}</span>
+                                    ${verdict.rating && verdict.rating !== '—' ? `<span class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-300 font-mono">★ ${escapeHtml(String(verdict.rating))}</span>` : ''}
+                                    <span class="px-2.5 py-1 rounded-lg ${verdict.dbVerified ? 'bg-emerald-500/15 text-emerald-300' : 'bg-white/5 text-slate-400'} font-mono">
+                                        БД: ${escapeHtml(verdict.dbName)}
+                                    </span>
+                                </div>
+
+                                <div class="flex flex-wrap items-center gap-3 pt-1">
+                                    <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+                                        ${escapeHtml(verdict.titleRu)}
+                                    </h2>
+                                    <button type="button" id="copy-title-btn" class="px-3 py-1.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 text-sky-300 text-xs font-semibold transition">
+                                        📋 Копировать
+                                    </button>
+                                </div>
+                                <p class="text-sm font-mono text-slate-400">${escapeHtml(verdict.titleOrig)}</p>
+                            </div>
+
+                            <!-- Жанры и момент/серия -->
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div class="p-3.5 rounded-2xl bg-cinema-950/75 border border-white/10">
+                                    <div class="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Эпизод / Сцена</div>
+                                    <div class="text-sm font-semibold text-slate-100 mt-1">${escapeHtml(verdict.episodeInfo)}</div>
+                                </div>
+                                <div class="p-3.5 rounded-2xl bg-cinema-950/75 border border-white/10">
+                                    <div class="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Таймкод / Жанры</div>
+                                    <div class="text-sm font-semibold text-slate-100 mt-1">
+                                        ${verdict.timecode !== '—' ? `<span class="font-mono text-sky-300 mr-2">${escapeHtml(verdict.timecode)}</span>` : ''}
+                                        ${escapeHtml((verdict.genres || []).join(', '))}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Описание -->
+                            <div class="space-y-1.5">
+                                <div class="text-xs uppercase tracking-wider text-slate-400 font-semibold">О произведении</div>
+                                <p class="text-sm text-slate-300 leading-relaxed">${escapeHtml(verdict.synopsis)}</p>
+                            </div>
+
+                            <!-- Чек-лист визуальных улик -->
+                            <div class="rounded-2xl bg-cinema-950/85 border border-white/10 p-4 space-y-2.5">
+                                <div class="text-xs font-semibold uppercase tracking-wider text-sky-300">
+                                    🔎 Визуальные улики, по которым определен кадр:
+                                </div>
+                                <ul class="space-y-1.5 text-xs sm:text-sm text-slate-200">
+                                    ${verdict.visualEvidence.map(ev => `<li class="flex items-start gap-2"><span class="text-emerald-400 mt-0.5">✓</span><span>${escapeHtml(ev)}</span></li>`).join('')}
+                                </ul>
+                            </div>
+
+                            <!-- Альтернативные кандидаты (если есть) -->
+                            ${verdict.alternatives && verdict.alternatives.length > 0 ? `
+                                <div class="space-y-2 pt-1">
+                                    <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">Другие возможные варианты:</div>
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                        ${verdict.alternatives.slice(0, 2).map(alt => `
+                                            <div class="p-3 rounded-xl bg-white/5 border border-white/10 text-xs space-y-1">
+                                                <div class="font-bold text-white">${escapeHtml(alt.titleRu || alt.titleOrig)} <span class="font-mono text-slate-400">(${alt.year || '—'})</span></div>
+                                                <div class="text-slate-400">${escapeHtml(alt.reason || '')}</div>
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                            ` : ''}
                         </div>
                     </div>
                 </div>
             `;
 
-            resultsSection.classList.remove('hidden');
-            resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            document.getElementById('copy-title-btn')?.addEventListener('click', () => {
+                copyToClipboard(verdict.titleRu);
+            });
+
+            document.getElementById('reject-and-reverify-btn')?.addEventListener('click', () => {
+                if (verdict.titleRu) STATE.excludedTitles.push(verdict.titleRu);
+                if (verdict.titleOrig && verdict.titleOrig !== verdict.titleRu) {
+                    STATE.excludedTitles.push(verdict.titleOrig);
+                }
+                showToast(`Исключили «${verdict.titleRu}». Перепроверяем кадр глубже...`, 'info');
+                runVerificationPipeline(true);
+            });
         }
 
-        /**
-         * Копирование текста через document.execCommand('copy')
-         */
-        function copyTitleToClipboard(text) {
-            const tempInput = document.createElement('textarea');
-            tempInput.value = text;
-            tempInput.style.position = 'fixed';
-            tempInput.style.left = '-9999px';
-            document.body.appendChild(tempInput);
-            tempInput.select();
-
+        // Работа с локальной историей проверок
+        function loadHistory() {
             try {
-                document.execCommand('copy');
-                showToast(`Название «${text}» скопировано!`, 'success');
-            } catch (err) {
-                showToast('Не удалось скопировать текст.', 'error');
-            } finally {
-                document.body.removeChild(tempInput);
-            }
-        }
-
-        // =========================================================================
-        // 6. ИСТОРИЯ НЕДАВНИХ ПОИСКОВ (LOCALSTORAGE)
-        // =========================================================================
-        function loadHistoryFromStorage() {
-            try {
-                const raw = localStorage.getItem(HISTORY_STORAGE_KEY);
-                APP_STATE.history = raw ? JSON.parse(raw) : [];
+                const raw = localStorage.getItem(HISTORY_KEY);
+                STATE.history = raw ? JSON.parse(raw) : [];
             } catch {
-                APP_STATE.history = [];
+                STATE.history = [];
             }
             renderHistory();
         }
 
-        function saveResultToHistory(result) {
-            createThumbnail(result.matchedFrameUrl || result.posterUrl, 240, 135, (thumbUrl) => {
-                const entry = {
-                    ...result,
-                    thumbnailUrl: thumbUrl,
-                    matchedFrameUrl: thumbUrl,
-                    userUploadedUrl: thumbUrl,
-                    hasSeparateMatchedFrame: false,
-                    savedAt: new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })
-                };
-
-                APP_STATE.history = APP_STATE.history.filter(item => item.titleRu !== entry.titleRu);
-                APP_STATE.history.unshift(entry);
-
-                if (APP_STATE.history.length > 9) {
-                    APP_STATE.history = APP_STATE.history.slice(0, 9);
-                }
-
-                try {
-                    localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(APP_STATE.history));
-                } catch (e) {
-                    console.warn('Не удалось сохранить историю в localStorage:', e);
-                }
-                renderHistory();
-            });
+        function saveToHistory(verdict) {
+            const entry = {
+                id: Date.now(),
+                titleRu: verdict.titleRu,
+                titleOrig: verdict.titleOrig,
+                year: verdict.year,
+                mediumLabel: verdict.mediumLabel,
+                confidence: verdict.confidence,
+                thumb: verdict.posterUrl || verdict.userFrameUrl
+            };
+            STATE.history = [entry, ...STATE.history.filter(h => h.titleRu !== entry.titleRu)].slice(0, 9);
+            try {
+                localStorage.setItem(HISTORY_KEY, JSON.stringify(STATE.history));
+            } catch { /* игнорируем переполнение storage */ }
+            renderHistory();
         }
 
         function renderHistory() {
-            const grid = document.getElementById('historyGrid');
-            const badge = document.getElementById('historyBadge');
-            const clearBtn = document.getElementById('clearHistoryBtn');
+            const grid = document.getElementById('history-grid');
+            const badge = document.getElementById('history-badge');
+            badge.textContent = String(STATE.history.length);
 
-            badge.textContent = APP_STATE.history.length;
-
-            if (APP_STATE.history.length === 0) {
-                clearBtn.classList.add('hidden');
+            if (STATE.history.length === 0) {
                 grid.innerHTML = `
-                    <div class="col-span-full glass-panel rounded-2xl p-6 text-center text-sm text-slate-400 border-dashed border-white/10">
-                        Здесь появятся ваши недавние находки. Загрузите кадр или выберите один из примеров выше!
+                    <div class="col-span-full text-center py-8 text-xs text-slate-500 border border-dashed border-white/10 rounded-2xl">
+                        Здесь появятся ваши найденные фильмы, сериалы и аниме
                     </div>
                 `;
                 return;
             }
 
-            clearBtn.classList.remove('hidden');
-            grid.innerHTML = APP_STATE.history.map((item, index) => `
-                <div onclick="openHistoryItem(${index})" class="glass-card rounded-2xl p-3 flex items-center gap-3.5 cursor-pointer group">
-                    <div class="w-20 h-14 rounded-xl overflow-hidden bg-black border border-white/10 flex-shrink-0 relative">
-                        <img src="${item.thumbnailUrl}" alt="${item.titleRu}" class="w-full h-full object-cover group-hover:scale-105 transition-transform">
-                        <span class="absolute bottom-1 right-1 text-[9px] font-mono bg-black/80 text-cyan-300 px-1 rounded">
-                            ${item.similarity}%
-                        </span>
-                    </div>
+            grid.innerHTML = STATE.history.map(item => `
+                <div class="flex items-center gap-3 p-3 rounded-2xl bg-cinema-950/80 border border-white/10 hover:border-sky-500/30 transition">
+                    <img src="${item.thumb}" alt="${escapeHtml(item.titleRu)}" class="w-12 h-16 rounded-xl object-cover bg-cinema-800 shrink-0" onerror="this.style.display='none'">
                     <div class="min-w-0 flex-1">
-                        <div class="flex items-center justify-between gap-1 text-[10px] text-slate-400">
-                            <span class="truncate text-purple-300 font-medium">${item.categoryLabel}</span>
-                            <span class="font-mono">${item.savedAt || ''}</span>
-                        </div>
-                        <h4 class="text-xs sm:text-sm font-bold text-white truncate group-hover:text-cyan-300 transition-colors mt-0.5">
-                            ${item.titleRu}
-                        </h4>
-                        <div class="text-[11px] font-mono text-slate-400 truncate mt-0.5">
-                            ${item.episodeInfo} • ${item.timecode}
-                        </div>
+                        <div class="text-xs font-bold text-white truncate">${escapeHtml(item.titleRu)}</div>
+                        <div class="text-[11px] text-slate-400 truncate">${escapeHtml(item.mediumLabel)} • ${escapeHtml(String(item.year))}</div>
+                        <div class="text-[10px] font-mono text-emerald-400 mt-1">Точность: ${item.confidence}%</div>
                     </div>
+                    <button type="button" data-copy="${escapeHtml(item.titleRu)}" class="history-copy-btn p-2 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 text-xs" title="Скопировать название">
+                        📋
+                    </button>
                 </div>
             `).join('');
-        }
 
-        function openHistoryItem(index) {
-            const item = APP_STATE.history[index];
-            if (!item) return;
-            renderSearchResult(item, 'history');
-        }
-
-        function clearHistory() {
-            APP_STATE.history = [];
-            localStorage.removeItem(HISTORY_STORAGE_KEY);
-            renderHistory();
-            showToast('История поисков очищена.', 'info');
-        }
-
-        function scrollToHistory() {
-            document.getElementById('historySection').scrollIntoView({ behavior: 'smooth' });
-        }
-
-        // =========================================================================
-        // 7. ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ (УВЕДОМЛЕНИЯ, ТАЙМКОДЫ, МИНИАТЮРЫ)
-        // =========================================================================
-        function showToast(message, type = 'info') {
-            const container = document.getElementById('toastContainer');
-            const toast = document.createElement('div');
-
-            const styles = {
-                success: 'border-emerald-500/40 bg-cinema-900/95 text-emerald-200',
-                error: 'border-red-500/40 bg-cinema-900/95 text-red-200',
-                info: 'border-cyan-500/40 bg-cinema-900/95 text-cyan-200'
-            };
-
-            const icons = {
-                success: '✅',
-                error: '⚠️',
-                info: 'ℹ️'
-            };
-
-            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl border backdrop-blur-xl shadow-2xl text-xs sm:text-sm font-medium transition-all duration-300 transform translate-y-2 opacity-0 ${styles[type] || styles.info}`;
-            toast.innerHTML = `<span>${icons[type] || '✨'}</span><span>${message}</span>`;
-
-            container.appendChild(toast);
-
-            requestAnimationFrame(() => {
-                toast.classList.remove('translate-y-2', 'opacity-0');
+            document.querySelectorAll('.history-copy-btn').forEach(btn => {
+                btn.addEventListener('click', () => copyToClipboard(btn.dataset.copy));
             });
-
-            setTimeout(() => {
-                toast.classList.add('opacity-0', 'translate-y-2');
-                setTimeout(() => toast.remove(), 300);
-            }, 3200);
         }
 
-        function formatSecondsToTimecode(totalSeconds) {
-            const sec = Math.max(0, Math.floor(totalSeconds));
-            const hrs = Math.floor(sec / 3600);
-            const mins = Math.floor((sec % 3600) / 60);
-            const secs = sec % 60;
-            const pad = (n) => String(n).padStart(2, '0');
-            return hrs > 0 ? `${pad(hrs)}:${pad(mins)}:${pad(secs)}` : `${pad(mins)}:${pad(secs)}`;
-        }
-
-        function createThumbnail(dataUrl, width, height, callback) {
-            const img = new Image();
-            img.onload = () => {
-                const canvas = document.createElement('canvas');
-                canvas.width = width;
-                canvas.height = height;
-                const ctx = canvas.getContext('2d');
-                ctx.drawImage(img, 0, 0, width, height);
-                callback(canvas.toDataURL('image/jpeg', 0.72));
-            };
-            img.onerror = () => callback(dataUrl);
-            img.src = dataUrl;
-        }
-
-        function sleep(ms) {
-            return new Promise(resolve => setTimeout(resolve, ms));
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
         }
     </script>
 </body>
